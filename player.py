@@ -7,15 +7,19 @@ from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, 
 import vlc
 
 QSS = """
-QMainWindow,QWidget{background:#1b1d23;color:#e6e6e6;font-family:'Segoe UI';}
-QMenuBar{background:#14161b;} QMenuBar::item:selected,QMenu::item:selected{background:#ff7a00;color:#000}
-QMenu{background:#1b1d23;border:1px solid #333}
-QPushButton{background:transparent;border:none;padding:6px;border-radius:6px}
-QPushButton:hover{background:#2c2f38} QPushButton:pressed{background:#ff7a00}
-QSlider::groove:horizontal{height:4px;background:#3a3d46;border-radius:2px}
-QSlider::sub-page:horizontal{background:#ff7a00;border-radius:2px}
-QSlider::handle:horizontal{background:#ff7a00;width:12px;margin:-5px 0;border-radius:6px}
-QListWidget{background:#14161b;border:none} QListWidget::item:selected{background:#ff7a00;color:#000}
+QMainWindow,QWidget{background:#24242c;color:#e8e8ee;font-family:'Segoe UI';font-size:13px;}
+QMenuBar{background:#101014;} QMenuBar::item{padding:6px 10px;border-radius:8px} QMenuBar::item:selected{background:#33333d}
+QMenu{background:#1b1b22;border:1px solid #3a3a46;padding:4px} QMenu::item{padding:6px 24px;border-radius:6px}
+QMenu::item:selected{background:#33333d}
+QPushButton{background:transparent;border:none;min-width:20px;min-height:20px;padding:6px;border-radius:8px}
+QPushButton:hover{background:#33333d} QPushButton:pressed{background:#7c5cff}
+QSlider::groove:horizontal{height:4px;background:#3a3a46;border-radius:2px}
+QSlider::sub-page:horizontal{background:#7c5cff;border-radius:2px}
+QSlider::handle:horizontal{background:#7c5cff;width:12px;margin:-5px 0;border-radius:6px}
+QDockWidget{color:#e8e8ee} QDockWidget::title{background:#101014;padding:6px}
+QListWidget{background:#15151a;border:none} QListWidget::item{padding:6px;border-radius:6px}
+QListWidget::item:selected{background:#7c5cff;color:#fff}
+QToolTip{background:#1b1b22;color:#e8e8ee;border:1px solid #3a3a46}
 """
 def fmt(ms):
     s = max(ms, 0)//1000; h, r = divmod(s, 3600); m, s = divmod(r, 60)
