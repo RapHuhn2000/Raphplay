@@ -1,2 +1,2 @@
 pip install -r requirements.txt
-pyinstaller --noconsole --onefile --name MyPlayer player.py
+pyinstaller --noconsole --onefile --name Raphplay player.py
