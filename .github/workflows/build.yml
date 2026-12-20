@@ -17,16 +17,26 @@ jobs:
       - name: Set build number
         shell: bash
         run: sed -i 's/^VERSION = "0"/VERSION = "${{ github.run_number }}"/' player.py
-      - run: pyinstaller --noconsole --onefile --name Raphplay --icon icon.ico --add-data "icon.png;." player.py
+      - name: Portable exe
+        run: pyinstaller --noconsole --onefile --name Raphplay --icon icon.ico --add-data "icon.png;." --distpath dist-portable --workpath build-portable --specpath build-portable player.py
+      - name: App folder for installer
+        run: pyinstaller --noconsole --onedir --name Raphplay --icon icon.ico --add-data "icon.png;." --distpath dist-app --workpath build-app --specpath build-app -y player.py
+      - name: Installer
+        run: |
+          choco install innosetup -y --no-progress
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DMyVersion=1.0.${{ github.run_number }} installer.iss
       - uses: actions/upload-artifact@v4
         with:
           name: Raphplay-windows
-          path: dist/Raphplay.exe
+          path: |
+            dist-portable/Raphplay.exe
+            dist-installer/Raphplay-Setup.exe
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
           name: Raphplay build ${{ github.run_number }}
           make_latest: true
           files: |
-            dist/Raphplay.exe
+            dist-portable/Raphplay.exe
+            dist-installer/Raphplay-Setup.exe
             THIRD_PARTY.txt

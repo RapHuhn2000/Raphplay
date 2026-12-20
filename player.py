@@ -52,7 +52,8 @@ class Updater(QObject):
             req = urllib.request.Request(f"https://api.github.com/repos/{REPO}/releases/tags/latest", headers={"User-Agent": "Raphplay"})
             d = json.load(urllib.request.urlopen(req, timeout=10))
             build = int(re.search(r"(\d+)\s*$", d.get("name", "")).group(1))
-            asset = next(a for a in d["assets"] if a["name"].lower().endswith(".exe"))
+            want = "raphplay-setup.exe" if is_installed() else "raphplay.exe"
+            asset = next(a for a in d["assets"] if a["name"].lower() == want)
             if build > int(VERSION): self.found.emit(build, d["name"], asset["browser_download_url"])
             else: self.none.emit("Raphplay is up to date.")
         except Exception as e:
@@ -61,7 +62,7 @@ class Updater(QObject):
         threading.Thread(target=self._download, args=(url,), daemon=True).start()
     def _download(self, url):
         try:
-            dst = os.path.join(tempfile.gettempdir(), "Raphplay_update.exe")
+            dst = os.path.join(tempfile.gettempdir(), "Raphplay_Setup_update.exe" if is_installed() else "Raphplay_update.exe")
             req = urllib.request.Request(url, headers={"User-Agent": "Raphplay"})
             with urllib.request.urlopen(req, timeout=30) as r, open(dst, "wb") as f:
                 while True:
@@ -73,7 +74,13 @@ class Updater(QObject):
         except Exception as e:
             self.failed.emit(f"Download failed: {e}")
 
+def is_installed():
+    """True when running from the installer (an uninstaller sits next to the exe)."""
+    return getattr(sys, "frozen", False) and os.path.exists(os.path.join(os.path.dirname(sys.executable), "unins000.exe"))
+
 def apply_update(new_exe):
+    if is_installed():   # run the new installer silently; it closes and restarts Raphplay
+        subprocess.Popen([new_exe, "/SILENT", "/SUPPRESSMSGBOXES", "/CLOSEAPPLICATIONS", "/NOCANCEL"], close_fds=True); return
     """Replace the running exe after it exits, then restart it."""
     cur = sys.executable
     bat = os.path.join(tempfile.gettempdir(), "raphplay_update.bat")
