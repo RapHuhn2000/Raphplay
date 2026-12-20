@@ -107,5 +107,25 @@ _ROWS.update({
  "Stream / URL": ("Stream / URL","Flux / URL","Transmisión / URL","Stream / URL","Transmissão / URL","Stream / URL","Strumień / URL","Поток / URL","Akış / URL","ストリーム / URL","流 / 网址","스트림 / URL"),
  "Network share": ("Netzlaufwerk","Partage réseau","Recurso de red","Condivisione di rete","Compartilhamento de rede","Netwerkshare","Udział sieciowy","Сетевая папка","Ağ paylaşımı","ネットワーク共有","网络共享","네트워크 공유"),
 })
+_ROWS.update({
+ "Play": ("Abspielen","Lire","Reproducir","Riproduci","Reproduzir","Afspelen","Odtwórz","Воспроизвести","Oynat","再生","播放","재생"),
+ "Play next": ("Als Nächstes abspielen","Lire ensuite","Reproducir a continuación","Riproduci dopo","Reproduzir a seguir","Hierna afspelen","Odtwórz jako następny","Воспроизвести следующим","Sıradaki olarak oynat","次に再生","接下来播放","다음에 재생"),
+ "Add to queue": ("Zur Warteschlange","Ajouter à la file","Añadir a la cola","Aggiungi alla coda","Adicionar à fila","Aan wachtrij toevoegen","Dodaj do kolejki","В очередь","Kuyruğa ekle","キューに追加","加入队列","대기열에 추가"),
+ "Remove": ("Entfernen","Supprimer","Quitar","Rimuovi","Remover","Verwijderen","Usuń","Удалить","Kaldır","削除","移除","제거"),
+ "Clear playlist": ("Playlist leeren","Vider la playlist","Vaciar lista","Svuota playlist","Limpar playlist","Afspeellijst wissen","Wyczyść playlistę","Очистить плейлист","Listeyi temizle","プレイリストを消去","清空播放列表","재생 목록 비우기"),
+ "Cast to TV…": ("Auf Fernseher übertragen…","Diffuser sur la TV…","Enviar al televisor…","Trasmetti alla TV…","Transmitir para a TV…","Naar tv casten…","Prześlij na telewizor…","Транслировать на ТВ…","TV'ye yayınla…","テレビにキャスト…","投放到电视…","TV로 캐스트…"),
+ "Stop casting": ("Übertragung beenden","Arrêter la diffusion","Detener transmisión","Interrompi trasmissione","Parar transmissão","Casten stoppen","Zatrzymaj przesyłanie","Остановить трансляцию","Yayını durdur","キャストを停止","停止投放","캐스트 중지"),
+ "Searching for TVs …": ("Suche Fernseher …","Recherche de TV …","Buscando televisores …","Ricerca TV …","Procurando TVs …","Tv's zoeken …","Szukanie telewizorów …","Поиск телевизоров …","TV'ler aranıyor …","テレビを検索中 …","正在搜索电视 …","TV 검색 중 …"),
+ "No TV found. Is it on and in the same network?": ("Kein Fernseher gefunden. Ist er an und im selben Netzwerk?","Aucune TV trouvée. Est-elle allumée et sur le même réseau ?","No se encontró ningún televisor. ¿Está encendido y en la misma red?","Nessuna TV trovata. È accesa e sulla stessa rete?","Nenhuma TV encontrada. Está ligada e na mesma rede?","Geen tv gevonden. Staat hij aan en in hetzelfde netwerk?","Nie znaleziono telewizora. Czy jest włączony i w tej samej sieci?","ТВ не найден. Он включён и в той же сети?","TV bulunamadı. Açık ve aynı ağda mı?","テレビが見つかりません。電源とネットワークを確認してください。","未找到电视。请确认已开机并在同一网络。","TV를 찾을 수 없습니다. 켜져 있고 같은 네트워크인가요?"),
+ "Choose a TV": ("Fernseher wählen","Choisir une TV","Elige un televisor","Scegli una TV","Escolha uma TV","Kies een tv","Wybierz telewizor","Выберите ТВ","TV seçin","テレビを選択","选择电视","TV 선택"),
+ "Casting to": ("Übertragung auf","Diffusion vers","Transmitiendo a","Trasmissione a","Transmitindo para","Casten naar","Przesyłanie na","Трансляция на","Yayın:","キャスト先:","正在投放到","캐스트 대상:"),
+ "Open a file first": ("Zuerst eine Datei öffnen","Ouvrez d'abord un fichier","Abre un archivo primero","Apri prima un file","Abra um arquivo primeiro","Open eerst een bestand","Najpierw otwórz plik","Сначала откройте файл","Önce bir dosya açın","先にファイルを開いてください","请先打开文件","먼저 파일을 여세요"),
+ "Cast failed": ("Übertragung fehlgeschlagen","Échec de la diffusion","Falló la transmisión","Trasmissione non riuscita","Falha na transmissão","Casten mislukt","Przesyłanie nie powiodło się","Сбой трансляции","Yayın başarısız","キャストに失敗","投放失败","캐스트 실패"),
+ "Global media keys": ("Globale Medientasten","Touches multimédia globales","Teclas multimedia globales","Tasti multimediali globali","Teclas de mídia globais","Globale mediatoetsen","Globalne klawisze multimedialne","Глобальные медиаклавиши","Genel medya tuşları","グローバルメディアキー","全局媒体键","전역 미디어 키"),
+ "Appearance": ("Darstellung","Apparence","Apariencia","Aspetto","Aparência","Weergave","Wygląd","Оформление","Görünüm","外観","外观","모양"),
+ "Dark": ("Dunkel","Sombre","Oscuro","Scuro","Escuro","Donker","Ciemny","Тёмная","Koyu","ダーク","深色","어둡게"),
+ "AMOLED black": ("AMOLED-Schwarz","Noir AMOLED","Negro AMOLED","Nero AMOLED","Preto AMOLED","AMOLED-zwart","Czerń AMOLED","AMOLED-чёрная","AMOLED siyah","AMOLED ブラック","AMOLED 纯黑","AMOLED 블랙"),
+ "Light": ("Hell","Clair","Claro","Chiaro","Claro","Licht","Jasny","Светлая","Açık","ライト","浅色","밝게"),
+})
 TR = {c: {k: v[i] for k, v in _ROWS.items()} for i, c in enumerate(ORDER)}
 TR["en"] = {}

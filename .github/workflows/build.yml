@@ -8,6 +8,9 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
+    env:
+      CERT_B64: ${{ secrets.CERT_PFX_BASE64 }}
+      CERT_PASS: ${{ secrets.CERT_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -26,10 +29,23 @@ jobs:
         run: mv dist-portable/Raphplay.exe dist-portable/Raphplay-Portable.exe
       - name: App folder for installer
         run: pyinstaller --noconsole --onedir --name Raphplay --icon icon.ico --version-file version_info.txt --add-data "icon.png;." --distpath dist-app --workpath build-app -y player.py
+      - name: Sign executables (only if a code-signing certificate is configured)
+        if: ${{ env.CERT_B64 != '' }}
+        shell: pwsh
+        run: |
+          [IO.File]::WriteAllBytes("cert.pfx", [Convert]::FromBase64String($env:CERT_B64))
+          $st = (Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName | Select-Object -Last 1).FullName
+          & $st sign /f cert.pfx /p $env:CERT_PASS /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 dist-portable\Raphplay-Portable.exe dist-app\Raphplay\Raphplay.exe
       - name: Installer
         run: |
           choco install innosetup -y --no-progress
           & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DMyVersion=1.0.${{ github.run_number }} installer.iss
+      - name: Sign installer
+        if: ${{ env.CERT_B64 != '' }}
+        shell: pwsh
+        run: |
+          $st = (Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName | Select-Object -Last 1).FullName
+          & $st sign /f cert.pfx /p $env:CERT_PASS /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 dist-installer\Raphplay-Setup.exe
       - uses: actions/upload-artifact@v4
         with:
           name: Raphplay-windows
