@@ -1,11 +1,11 @@
 """Raphplay - media player."""
-import sys, os, random, re, urllib.parse
-from PySide6.QtCore import Qt, QTimer, QSettings, QEvent, QUrl
+import sys, os, random, re, json, subprocess, tempfile, threading, urllib.parse, urllib.request
+from PySide6.QtCore import Qt, QTimer, QSettings, QEvent, QUrl, QObject, Signal
 from PySide6.QtGui import QAction, QActionGroup, QKeySequence
 from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput
 from PySide6.QtMultimediaWidgets import QVideoWidget
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QPushButton,
-    QSlider, QLabel, QFileDialog, QStyle, QDockWidget, QListWidget, QInputDialog, QMenu)
+    QSlider, QLabel, QFileDialog, QStyle, QDockWidget, QListWidget, QInputDialog, QMenu, QMessageBox)
 
 QSS = """
 QMainWindow,QWidget{background:#24242c;color:#e8e8ee;font-family:'Segoe UI';font-size:13px;}
@@ -24,6 +24,51 @@ QListWidget::item:selected{background:#7c5cff;color:#fff}
 QToolTip{background:#1b1b22;color:#e8e8ee;border:1px solid #3a3a46}
 #ctl{background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #1d1d26,stop:1 #14141a);border-top:1px solid #3a3a46}
 """
+VERSION = "0"  # set to the build number by the release workflow
+REPO = "RapHuhn2000/Raphplay"
+
+class Updater(QObject):
+    found = Signal(int, str, str)   # build, name, download url
+    none = Signal(str)
+    done = Signal(str)              # path of downloaded exe
+    failed = Signal(str)
+
+    def check(self):
+        threading.Thread(target=self._check, daemon=True).start()
+    def _check(self):
+        try:
+            req = urllib.request.Request(f"https://api.github.com/repos/{REPO}/releases/tags/latest", headers={"User-Agent": "Raphplay"})
+            d = json.load(urllib.request.urlopen(req, timeout=10))
+            build = int(re.search(r"(\d+)\s*$", d.get("name", "")).group(1))
+            asset = next(a for a in d["assets"] if a["name"].lower().endswith(".exe"))
+            if build > int(VERSION): self.found.emit(build, d["name"], asset["browser_download_url"])
+            else: self.none.emit("Raphplay is up to date.")
+        except Exception as e:
+            self.failed.emit(f"Update check failed: {e}")
+    def download(self, url):
+        threading.Thread(target=self._download, args=(url,), daemon=True).start()
+    def _download(self, url):
+        try:
+            dst = os.path.join(tempfile.gettempdir(), "Raphplay_update.exe")
+            req = urllib.request.Request(url, headers={"User-Agent": "Raphplay"})
+            with urllib.request.urlopen(req, timeout=30) as r, open(dst, "wb") as f:
+                while True:
+                    chunk = r.read(256 * 1024)
+                    if not chunk: break
+                    f.write(chunk)
+            if os.path.getsize(dst) < 1_000_000: raise IOError("download incomplete")
+            self.done.emit(dst)
+        except Exception as e:
+            self.failed.emit(f"Download failed: {e}")
+
+def apply_update(new_exe):
+    """Replace the running exe after it exits, then restart it."""
+    cur = sys.executable
+    bat = os.path.join(tempfile.gettempdir(), "raphplay_update.bat")
+    with open(bat, "w") as f:
+        f.write(f'@echo off\r\nping 127.0.0.1 -n 3 >nul\r\n:retry\r\nmove /y "{new_exe}" "{cur}" >nul 2>&1\r\nif errorlevel 1 (ping 127.0.0.1 -n 2 >nul & goto retry)\r\nstart "" "{cur}"\r\ndel "%~f0"\r\n')
+    subprocess.Popen(["cmd", "/c", bat], creationflags=0x08000000, close_fds=True)
+
 PLS = (".m3u", ".m3u8", ".pls")
 STREAMS = ("http://", "https://", "rtsp://", "rtmp://", "rtp://", "udp://", "mms://", "srt://", "ftp://")
 EXTS = (".mp4",".mkv",".avi",".mov",".webm",".wmv",".flv",".m4v",".ts",".mp3",".flac",".wav",".ogg",".m4a",".aac",".opus")
@@ -92,7 +137,11 @@ class Player(QMainWindow):
         self.osd.move(16, 16); self.osd.hide(); self.osdT = QTimer(self, singleShot=True, interval=1500, timeout=self.osd.hide)
         self.vol.setValue(int(self.cfg.value("vol", 100)))
         self.mp.mediaStatusChanged.connect(self.status_changed); self.mp.errorOccurred.connect(lambda e, m: self.say("Error: " + m))
+        self.upd = Updater(self); self.silent = True
+        self.upd.found.connect(self.update_found); self.upd.none.connect(self.update_msg)
+        self.upd.failed.connect(self.update_msg); self.upd.done.connect(self.update_ready)
         self.menus(); QApplication.instance().installEventFilter(self)
+        if getattr(sys, "frozen", False) and self.cfg.value("autoupdate", "true") == "true": QTimer.singleShot(3000, self.upd.check)
         self.timer = QTimer(self, interval=200); self.timer.timeout.connect(self.tick); self.timer.start()
 
     def say(self, t): self.osd.setText(t); self.osd.adjustSize(); self.osd.show(); self.osd.raise_(); self.osdT.start()
@@ -130,6 +179,23 @@ class Player(QMainWindow):
         for t, mode in (("Fit", Qt.KeepAspectRatio), ("Fill (crop)", Qt.KeepAspectRatioByExpanding), ("Stretch", Qt.IgnoreAspectRatio)):
             ac = self.act(asp, t, lambda mode=mode, t=t: (self.video.setAspectRatioMode(mode), self.say(t)), None, True); g.addAction(ac); ac.setChecked(t == "Fit")
         self.act(v, "Playlist", lambda: self.dock.setVisible(not self.dock.isVisible()), "Ctrl+L")
+        h = mb.addMenu("Help")
+        self.act(h, "Check for Updates…", self.manual_update)
+        au = self.act(h, "Check automatically at start", self.toggle_auto, None, True); au.setChecked(self.cfg.value("autoupdate", "true") == "true")
+        self.act(h, f"About (build {VERSION})", lambda: QMessageBox.information(self, "Raphplay", f"Raphplay build {VERSION}"))
+    def toggle_auto(self): self.cfg.setValue("autoupdate", "false" if self.cfg.value("autoupdate", "true") == "true" else "true")
+    def manual_update(self):
+        if not getattr(sys, "frozen", False): return self.say("Updates work in the installed .exe only")
+        self.silent = False; self.say("Checking for updates …"); self.upd.check()
+    def update_msg(self, m):
+        if not self.silent: self.say(m)
+        self.silent = True
+    def update_found(self, build, name, url):
+        self.silent = True
+        if QMessageBox.question(self, "Update available", f"{name} is available (you have build {VERSION}).\nInstall now? Raphplay restarts afterwards.") == QMessageBox.Yes:
+            self.say("Downloading update …"); self.upd.download(url)
+    def update_ready(self, path):
+        self.save_pos(); apply_update(path); QApplication.quit()
     def fill_recent(self):
         self.recentM.clear()
         for p in self.cfg.value("recent", []) or []: self.act(self.recentM, title_of(p), lambda p=p: self.add([p]))
