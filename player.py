@@ -550,14 +550,15 @@ class Player(QMainWindow):
         lg = QComboBox(); [lg.addItem(n, c) for c, n in i18n.LANGS]; lg.setCurrentIndex(lg.findData(LANG))
         th = QComboBox(); th.addItems(list(THEMES)); th.setCurrentText(self.cfg.value("theme", "Violet"))
         au = QCheckBox(tr("Check for updates at start")); au.setChecked(self.cfg.value("autoupdate", "true") == "true")
+        hw = QCheckBox(tr("Hardware decoding (restart needed)")); hw.setChecked(self.cfg.value("hwdec", "false") == "true")
         rs = QCheckBox(tr("Resume where I stopped")); rs.setChecked(self.cfg.value("resume", "true") == "true")
         md = QComboBox(); [md.addItem(tr(n), n) for n in ("Dark", "AMOLED black", "Light")]; md.setCurrentIndex(max(0, md.findData(self.cfg.value("mode", "Dark"))))
         mk = QCheckBox(tr("Global media keys")); mk.setChecked(self.cfg.value("mediakeys", "true") == "true")
-        f.addRow(tr("Language"), lg); f.addRow(tr("Appearance"), md); f.addRow(tr("Accent colour"), th); f.addRow(au); f.addRow(rs)
+        f.addRow(tr("Language"), lg); f.addRow(tr("Appearance"), md); f.addRow(tr("Accent colour"), th); f.addRow(au); f.addRow(rs); f.addRow(hw)
         if sys.platform == "win32": f.addRow(mk)
         bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel); bb.accepted.connect(d.accept); bb.rejected.connect(d.reject); f.addRow(bb)
         if d.exec():
-            self.cfg.setValue("theme", th.currentText()); self.cfg.setValue("mode", md.currentData()); self.cfg.setValue("mediakeys", "true" if mk.isChecked() else "false"); self.media_keys(); self.cfg.setValue("autoupdate", "true" if au.isChecked() else "false"); self.cfg.setValue("resume", "true" if rs.isChecked() else "false")
+            self.cfg.setValue("theme", th.currentText()); self.cfg.setValue("mode", md.currentData()); self.cfg.setValue("mediakeys", "true" if mk.isChecked() else "false"); self.media_keys(); self.cfg.setValue("autoupdate", "true" if au.isChecked() else "false"); self.cfg.setValue("resume", "true" if rs.isChecked() else "false"); self.cfg.setValue("hwdec", "true" if hw.isChecked() else "false")
             LANG = lg.currentData(); self.cfg.setValue("lang", LANG); self.apply_theme(); self.retranslate()
     def media_keys(self):
         if sys.platform != "win32": return
@@ -914,6 +915,7 @@ class Player(QMainWindow):
         self.add([f for f in fs if not f.lower().endswith(SUBS)])
 
 if __name__ == "__main__":
+    if QSettings("Raphplay", "Raphplay").value("hwdec", "false") != "true": os.environ["QT_FFMPEG_DECODING_HW_DEVICE_TYPES"] = ""   # software decoding: avoids black video on some GPUs/streams
     app = QApplication(sys.argv); app.setStyleSheet(QSS)
     for eff in (Qt.UI_FadeMenu, Qt.UI_AnimateMenu, Qt.UI_AnimateCombo, Qt.UI_FadeTooltip, Qt.UI_AnimateTooltip): app.setEffectEnabled(eff, True)
     paths = [a if is_url(a) else os.path.abspath(a) for a in sys.argv[1:]]
