@@ -1,0 +1,9 @@
+Raphplay uses the following open-source components:
+
+- Qt 6 / PySide6 (Qt for Python) - GNU LGPL v3 - https://www.qt.io
+- FFmpeg libraries (via the Qt multimedia backend) - GNU LGPL v2.1 or later - https://ffmpeg.org
+- Python - PSF License - https://www.python.org
+
+These libraries are included unmodified and dynamically linked. You may replace them
+with your own builds as permitted by the LGPL. Their full license texts are available
+at the addresses above.
