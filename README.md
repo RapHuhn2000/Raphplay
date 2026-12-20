@@ -4,7 +4,7 @@
 <p align="center"><img src="logo.svg" width="128"></p>
 
 Media player for Windows: local files, network shares (`\\server\share`, FTP), livestreams (HLS/m3u8, RTSP, RTMP, UDP),
-M3U/PLS playlists (IPTV), YouTube and web video links (via yt-dlp), cast to DLNA TVs, play queue, cover-art view, dark/AMOLED/light themes, 13 languages, custom window frame, subtitles (.srt/.vtt), seek preview, library, mini player and self-update.
+M3U/PLS playlists (IPTV), cast to DLNA TVs, play queue, cover-art view, dark/AMOLED/light themes, 13 languages, custom window frame, subtitles (.srt/.vtt), seek preview, library, mini player and self-update.
 
 Download from [Releases](../../releases/latest):
 

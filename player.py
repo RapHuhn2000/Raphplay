@@ -2,7 +2,7 @@
 
 Copyright (c) 2026 RapHuhn2000. All rights reserved.
 """
-import i18n, cast, ytdlp
+import i18n, cast
 import time
 import sys, os, bisect, random, re, json, subprocess, tempfile, threading, urllib.parse, urllib.request
 from PySide6.QtCore import Qt, QTimer, QSettings, QEvent, QUrl, QObject, Signal, QByteArray, QPoint, QSize, QLocale, QVariantAnimation, QEasingCurve, QPropertyAnimation, QAbstractNativeEventFilter
@@ -347,9 +347,6 @@ def fmt(ms):
 class Player(QMainWindow):
     devicesFound = Signal(list)
     castDone = Signal(str)
-    ytDone = Signal(dict)
-    ytList = Signal(list)
-    ytStatus = Signal(str)
     def __init__(self):
         super().__init__()
         global LANG
@@ -400,8 +397,6 @@ class Player(QMainWindow):
         for wdg in (c, self.holder, self.welcome, self.video): wdg.setMouseTracking(True)
         self.holder.installEventFilter(self)
         for wdg in (self.video, self.welcome): wdg.setContextMenuPolicy(Qt.CustomContextMenu); wdg.customContextMenuRequested.connect(lambda pt, wdg=wdg: self.ctx_menu(wdg.mapToGlobal(pt)))
-        self.resolved = {}; self.yt_tok = 0; self.ytdir = QStandardPaths.writableLocation(QStandardPaths.AppDataLocation)
-        self.ytDone.connect(self.yt_done); self.ytList.connect(self.yt_list); self.ytStatus.connect(self.say)
         self.devicesFound.connect(self.cast_choose); self.castDone.connect(self.cast_done); self.cast = cast.Cast(); self.casting = None; self.nowTitle = None; self.cover = None
         self.plw = QListWidget(); self.plw.itemDoubleClicked.connect(lambda i: self.play_idx(self.plw.row(i)))
         self.plw.setDragDropMode(QAbstractItemView.InternalMove); self.plw.setDefaultDropAction(Qt.MoveAction); self.curItem = None
@@ -421,7 +416,7 @@ class Player(QMainWindow):
         self.pos.hovered.connect(self.preview); self.pos.left.connect(self.pop.hide)
         self.mini_on = False; self.drag = None
         self.vol.setValue(int(self.cfg.value("vol", 100)))
-        self.mp.metaDataChanged.connect(self.on_meta); self.mp.mediaStatusChanged.connect(self.status_changed); self.mp.errorOccurred.connect(self.on_mp_error)
+        self.mp.metaDataChanged.connect(self.on_meta); self.mp.mediaStatusChanged.connect(self.status_changed); self.mp.errorOccurred.connect(lambda e, m: self.say("Error: " + m))
         self.lib = QWidget(); ll = QVBoxLayout(self.lib); self.libFilter = QLineEdit(); self.libFilter.setPlaceholderText("Search library …")
         self.libList = QListWidget(); lb = self.lbAdd = QPushButton(tr("Add folder…")); lb.setProperty("pill", True); lb.clicked.connect(self.lib_add)
         ll.addWidget(lb); ll.addWidget(self.libFilter); ll.addWidget(self.libList)
@@ -452,7 +447,7 @@ class Player(QMainWindow):
         mb = self.mbar; m = mb.addMenu(tr("Media"))
         self.act(m, "Open File…", self.open_files, "Ctrl+O"); self.act(m, "Open Folder…", self.open_folder, "Ctrl+F")
         self.act(m, "Open Network Share (SMB/FTP)…", self.open_share, "Ctrl+Shift+O")
-        self.act(m, "Open YouTube / Web Video…", self.open_url, "Ctrl+Y"); self.act(m, "Paste URL", self.paste_url, "Ctrl+V")
+        self.act(m, "Paste URL", self.paste_url, "Ctrl+V")
         self.act(m, "Open Network Stream / Livestream…", self.open_url, "Ctrl+N")
         self.act(m, "Open Playlist (M3U/PLS)…", self.open_playlist, "Ctrl+Shift+L"); self.act(m, "Save Playlist…", self.save_playlist)
         self.act(m, "Open Subtitle…", self.open_sub, "Ctrl+S")
@@ -629,42 +624,8 @@ class Player(QMainWindow):
             self.say("Downloading update …"); self.upd.download(url)
     def update_ready(self, path):
         self.save_pos(); apply_update(path); QApplication.quit()
-    # ---- web video (yt-dlp)
-    def on_mp_error(self, e, m):
-        self.say("Error: " + m)
-        o = getattr(self, "ytCur", None)
-        if o and not getattr(self, "ytRetried", False):      # stream does not play: retry once in lower quality
-            self.ytRetried = True; self.load_source(o, ytdlp.FMT_LOW, True)
-    def load_source(self, p, fmt=None, retry=False):
-        if not retry: self.ytRetried = False
-        self.ytCur = p if ytdlp.needs_engine(p) else None
-        if not ytdlp.needs_engine(p):
-            self.mp.setSource(QUrl(p) if is_url(p) else QUrl.fromLocalFile(p)); self.mp.play(); return
-        self.mp.stop(); self.yt_tok += 1; tok = self.yt_tok; self.say("Loading video …")
-        def go():
-            try: d = {"tok": tok, "orig": p, "info": ytdlp.resolve(p, self.ytdir, self.ytStatus.emit, fmt or ytdlp.FMT)}
-            except Exception as e: d = {"tok": tok, "orig": p, "err": str(e)}
-            self.ytDone.emit(d)
-        threading.Thread(target=go, daemon=True).start()
-    def yt_done(self, d):
-        if d["tok"] != self.yt_tok: return
-        if "err" in d: return self.say(tr("Video could not be loaded") + ": " + d["err"][:140])
-        info = d["info"]; self.resolved[d["orig"]] = info["url"]
-        if self.curItem is not None:
-            try: self.curItem.setText(info["title"]); self.setWindowTitle(f"{info['title']} - Raphplay")
-            except RuntimeError: pass
-        self.mp.setSource(QUrl(info["url"])); self.mp.play()
-    def yt_expand(self, url):
-        self.say("Loading video …")
-        def go():
-            try: self.ytList.emit(ytdlp.expand(url, self.ytdir, self.ytStatus.emit))
-            except Exception as e: self.ytList.emit([("!" + str(e), "")])
-        threading.Thread(target=go, daemon=True).start()
-    def yt_list(self, items):
-        if items and items[0][0].startswith("!"): return self.say(tr("Video could not be loaded") + ": " + items[0][0][1:140])
-        start = len(self.playlist)
-        for u, t in items: self.insert_at(len(self.playlist), u, t)
-        if self.idx < 0 and len(self.playlist) > start: self.play_idx(start)
+    def load_source(self, p):
+        self.mp.setSource(QUrl(p) if is_url(p) else QUrl.fromLocalFile(p)); self.mp.play()
     def paste_url(self):
         t = QApplication.clipboard().text().strip()
         if is_url(t): self.open_external([t])
@@ -721,7 +682,7 @@ class Player(QMainWindow):
         if not devs: return self.say("No TV found. Is it on and in the same network?")
         names = [d["name"] for d in devs]; n, ok = QInputDialog.getItem(self, tr("Cast to TV…"), tr("Choose a TV"), names, 0, False)
         if not ok: return
-        dev = devs[names.index(n)]; path = self.resolved.get(self.playlist[self.idx], self.playlist[self.idx]); title = self.plw.item(self.idx).text(); pos = self.mp.position(); self.mp.pause()
+        dev = devs[names.index(n)]; path = self.playlist[self.idx]; title = self.plw.item(self.idx).text(); pos = self.mp.position(); self.mp.pause()
         def go():
             try:
                 self.cast.start(dev, path, title, is_url(path))
@@ -767,7 +728,6 @@ class Player(QMainWindow):
     def add(self, paths):
         for p in paths:
             p = norm(p)
-            if ytdlp.needs_engine(p) and ytdlp.is_playlist(p): self.yt_expand(p); continue
             if os.path.isdir(p):
                 for f in sorted(os.listdir(p)):
                     if f.lower().endswith(EXTS + PLS): self._add1(os.path.join(p, f))
@@ -788,7 +748,7 @@ class Player(QMainWindow):
         d = QFileDialog.getExistingDirectory(self, "Folder", self.cfg.value("dir", ""))
         if d: self.cfg.setValue("dir", d); self.add([d])
     def open_url(self):
-        u, ok = QInputDialog.getText(self, "Network Stream / Livestream", "YouTube, Twitch, Vimeo … / http, m3u8, rtsp, rtmp, udp …:")
+        u, ok = QInputDialog.getText(self, "Network Stream / Livestream", "http, m3u8, rtsp, rtmp, udp …:")
         if ok and u.strip(): self.add([u])
     def open_share(self):
         u, ok = QInputDialog.getText(self, "Network Share", "\\\\server\\share  or  ftp://server/folder:")
