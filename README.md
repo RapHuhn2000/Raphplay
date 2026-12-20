@@ -1,7 +1,9 @@
 # Raphplay
 
+<p align="center"><img src="logo.svg" width="128"></p>
+
 Media player for Windows: local files, network shares (`\\server\share`, FTP), livestreams (HLS/m3u8, RTSP, RTMP, UDP),
-M3U/PLS playlists (IPTV), subtitles (.srt/.vtt), seek preview, library, mini player and self-update.
+M3U/PLS playlists (IPTV), 13 languages, custom window frame, subtitles (.srt/.vtt), seek preview, library, mini player and self-update.
 
 Download the latest `Raphplay.exe` from [Releases](../../releases/latest). No installation needed.
 

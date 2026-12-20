@@ -1,20 +1,31 @@
 """Raphplay - media player."""
+import i18n
 import sys, os, bisect, random, re, json, subprocess, tempfile, threading, urllib.parse, urllib.request
-from PySide6.QtCore import Qt, QTimer, QSettings, QEvent, QUrl, QObject, Signal, QByteArray, QPoint, QSize
+from PySide6.QtCore import Qt, QTimer, QSettings, QEvent, QUrl, QObject, Signal, QByteArray, QPoint, QSize, QLocale, QVariantAnimation, QEasingCurve
 from PySide6.QtGui import QAction, QActionGroup, QKeySequence, QIcon, QPixmap, QPainter, QImage
 from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput, QVideoSink
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtMultimediaWidgets import QVideoWidget
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QPushButton,
-    QSlider, QLabel, QFileDialog, QStyle, QDockWidget, QListWidget, QInputDialog, QMenu, QMessageBox, QLineEdit, QDialog, QCheckBox, QComboBox, QFormLayout, QDialogButtonBox)
+    QSlider, QLabel, QFileDialog, QStyle, QDockWidget, QListWidget, QInputDialog, QMenu, QMessageBox, QLineEdit, QDialog, QCheckBox, QComboBox, QFormLayout, QDialogButtonBox, QMenuBar, QSizePolicy)
 
 QSS = """
 QMainWindow,QWidget{background:#24242c;color:#e8e8ee;font-family:'Segoe UI';font-size:13px;}
 QMenuBar{background:#101014;} QMenuBar::item{padding:6px 10px;border-radius:8px} QMenuBar::item:selected{background:#33333d}
 QMenu{background:#1b1b22;border:1px solid #3a3a46;padding:4px;border-radius:8px} QMenu::item{padding:6px 24px;border-radius:6px}
 QMenu::item:selected{background:#33333d} QMenu::separator{height:1px;background:#3a3a46;margin:4px 8px}
-QPushButton{background:transparent;border:none;min-width:20px;min-height:20px;padding:6px;border-radius:8px}
-QPushButton:hover{background:#33333d} QPushButton:pressed,QPushButton:checked{background:#7c5cff}
+QPushButton{background:transparent;border:none;min-width:36px;max-width:36px;min-height:36px;max-height:36px;padding:0;border-radius:18px}
+QPushButton:hover{background:#33333d} QPushButton:pressed{background:#3f3f4b} QPushButton:checked{background:#4d7c5cff}
+QPushButton[pill="true"]{min-width:0px;max-width:400px;min-height:30px;max-height:30px;padding:0 14px;border-radius:15px;background:#2c2c36;font-weight:600}
+QPushButton[pill="true"]:hover{background:#3a3a46} QPushButton[pill="true"]:checked{background:#7c5cff;color:#fff}
+QPushButton#playBtn{min-width:54px;max-width:54px;min-height:54px;max-height:54px;border-radius:27px;background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #7c5cff,stop:1 #c084fc)}
+QPushButton#playBtn:hover{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #9378ff,stop:1 #d6a3ff)}
+QPushButton#playBtn:pressed{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #6747e6,stop:1 #a96ce6)}
+#ctl QWidget{background:transparent} QLabel{background:transparent}
+#title{background:#101014} #title QMenuBar{background:transparent} #title QPushButton{min-width:46px;max-width:46px;min-height:40px;max-height:40px;border-radius:0}
+#title QPushButton#closeBtn:hover{background:#e5484d} #wtitle{color:#8c88a8;font-size:12px}
+#seek::groove:horizontal{height:6px;border-radius:3px;background:#3a3a46} #seek::sub-page:horizontal{height:6px;border-radius:3px;background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #7c5cff,stop:1 #c084fc)}
+#seek::handle:horizontal{background:#fff;width:14px;margin:-4px 0;border-radius:7px} #seek::handle:horizontal:hover{background:#c084fc}
 QSlider::groove:horizontal{height:4px;background:#3a3a46;border-radius:2px}
 QSlider::sub-page:horizontal{background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #7c5cff,stop:1 #c084fc);border-radius:2px}
 QSlider::handle:horizontal{background:#fff;width:12px;margin:-5px 0;border-radius:6px}
@@ -70,7 +81,15 @@ def apply_update(new_exe):
         f.write(f'@echo off\r\nping 127.0.0.1 -n 3 >nul\r\n:retry\r\nmove /y "{new_exe}" "{cur}" >nul 2>&1\r\nif errorlevel 1 (ping 127.0.0.1 -n 2 >nul & goto retry)\r\nstart "" "{cur}"\r\ndel "%~f0"\r\n')
     subprocess.Popen(["cmd", "/c", bat], creationflags=0x08000000, close_fds=True)
 
+LANG = "en"
+def tr(t): return i18n.TR.get(LANG, {}).get(t, t)
+
 ICONS = {
+    "min": "M5 11h14v2H5z", "max": "M5 5h14v14H5zM7 7v10h10V7z", "restore": "M8 4h12v12h-2V6H8zM4 8h12v12H4zM6 10v8h8v-8z",
+    "close": "M6.4 5L12 10.6 17.6 5 19 6.4 13.4 12 19 17.6 17.6 19 12 13.4 6.4 19 5 17.6 10.6 12 5 6.4z",
+    "repeat": "M7 7h10v3l4-4-4-4v3H5v6h2zM17 17H7v-3l-4 4 4 4v-3h12v-6h-2z",
+    "vol": "M3 9v6h4l5 5V4L7 9zM16.5 12A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z",
+    "mute": "M3 9v6h4l5 5V4L7 9zM16 9.4l1.4-1.4 2.1 2.1L21.6 8 23 9.4l-2.1 2.1L23 13.6 21.6 15l-2.1-2.1L17.4 15 16 13.6l2.1-2.1z",
     "play": "M8 5v14l11-7z", "pause": "M6 5h4v14H6zM14 5h4v14h-4z", "stop": "M6 6h12v12H6z",
     "prev": "M6 6h2v12H6zM9.5 12l8.5 6V6z", "next": "M16 6h2v12h-2zM6 18l8.5-6L6 6z",
     "full": "M5 5h5v2H7v3H5zM14 5h5v5h-2V7h-3zM5 14h2v3h3v2H5zM17 14h2v5h-5v-2h3z",
@@ -124,6 +143,37 @@ class SeekSlider(QSlider):
             self.setValue(self.minimum() + round((self.maximum()-self.minimum()) * e.position().x()/max(1, self.width())))
         super().mousePressEvent(e)
     def leaveEvent(self, e): self.left.emit(); super().leaveEvent(e)
+
+class FxButton(QPushButton):
+    """Icon button that grows a little on hover and squeezes on press."""
+    def __init__(self, base=20):
+        super().__init__(); self.base = base; self.setIconSize(QSize(base, base)); self.setCursor(Qt.PointingHandCursor)
+        self.anim = QVariantAnimation(self); self.anim.setDuration(140); self.anim.setEasingCurve(QEasingCurve.OutBack)
+        self.anim.valueChanged.connect(lambda v: self.setIconSize(QSize(int(v), int(v))))
+    def go(self, size):
+        self.anim.stop(); self.anim.setStartValue(float(self.iconSize().width())); self.anim.setEndValue(float(size)); self.anim.start()
+    def enterEvent(self, e): self.go(self.base + 3); super().enterEvent(e)
+    def leaveEvent(self, e): self.go(self.base); super().leaveEvent(e)
+    def mousePressEvent(self, e): self.go(self.base - 3); super().mousePressEvent(e)
+    def mouseReleaseEvent(self, e): self.go(self.base + 3); super().mouseReleaseEvent(e)
+
+class TitleBar(QWidget):
+    def __init__(self, win):
+        super().__init__(); self.win = win; self.setObjectName("title"); self.setFixedHeight(40)
+        lay = QHBoxLayout(self); lay.setContentsMargins(12, 0, 0, 0); lay.setSpacing(6)
+        self.logo = QLabel(); self.logo.setPixmap(QPixmap(res("icon.png")).scaled(24, 24, Qt.KeepAspectRatio, Qt.SmoothTransformation)); lay.addWidget(self.logo)
+        self.mbar = QMenuBar(); self.mbar.setSizePolicy(QSizePolicy.Maximum, QSizePolicy.Preferred); lay.addWidget(self.mbar)
+        lay.addStretch(); self.title = QLabel("Raphplay"); self.title.setObjectName("wtitle"); lay.addWidget(self.title); lay.addStretch()
+        def wb(name, tip, fn):
+            b = QPushButton(); b.setIcon(icon(name)); b.setIconSize(QSize(14, 14)); b.clicked.connect(fn); win.tips.append((b, tip)); lay.addWidget(b); return b
+        self.bMin = wb("min", "Minimize", win.showMinimized); self.bMax = wb("max", "Maximize", win.toggle_max)
+        self.bClose = wb("close", "Close", win.close); self.bClose.setObjectName("closeBtn")
+    def sync(self):
+        m = self.win.isMaximized(); self.bMax.setIcon(icon("restore" if m else "max"))
+        self.win.tips[:] = [(w, k) for w, k in self.win.tips if w is not self.bMax] + [(self.bMax, "Restore" if m else "Maximize")]; self.bMax.setToolTip(tr("Restore" if m else "Maximize"))
+    def mousePressEvent(self, e):
+        if e.button() == Qt.LeftButton and self.win.windowHandle(): self.win.windowHandle().startSystemMove()
+    def mouseDoubleClickEvent(self, e): self.win.toggle_max()
 
 class Scanner(QObject):
     done = Signal(list)
@@ -184,27 +234,33 @@ def fmt(ms):
 class Player(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.cfg = QSettings("Raphplay", "Raphplay")
+        global LANG
+        self.cfg = QSettings("Raphplay", "Raphplay"); self.tips = []
+        code = self.cfg.value("lang") or QLocale.system().name()[:2]; LANG = code if code in dict(i18n.LANGS) else "en"
+        self.setWindowFlag(Qt.FramelessWindowHint, True); self.tbar = TitleBar(self); self.mbar = self.tbar.mbar; self.setMenuWidget(self.tbar)
+        self.windowTitleChanged.connect(self.tbar.title.setText)
         self.setWindowTitle("Raphplay"); self.resize(1100, 680); self.setAcceptDrops(True)
         self.mp = QMediaPlayer(self); self.ao = QAudioOutput(self); self.mp.setAudioOutput(self.ao)
         self.playlist = []; self.idx = -1; self.seeking = False; self.ab = [None, None]
         self.repeat = 0; self.shuffle = False; self.idle = 0; self.pending_seek = None
         self.video = QVideoWidget(); self.video.setStyleSheet("background:#000"); self.mp.setVideoOutput(self.video)
         self.video.setMouseTracking(True)
-        st = self.style()
-        def btn(ic, tip, fn, checkable=False):
-            b = QPushButton(); b.setIcon(icon(ic)); b.setIconSize(QSize(20, 20)); b.setToolTip(tip); b.setCheckable(checkable); b.clicked.connect(fn); return b
-        self.icPlay, self.icPause = icon("play"), icon("pause")
-        self.bPlay = btn("play", "Play/Pause (Space)", self.toggle)
+        def btn(ic, tip, fn, checkable=False, base=20, color="#e8e8ee"):
+            b = FxButton(base); b.setIcon(icon(ic, color)); b.setCheckable(checkable); b.clicked.connect(fn); b.setToolTip(tr(tip)); self.tips.append((b, tip)); return b
+        def pill(text, tip, fn, checkable=False):
+            b = QPushButton(text); b.setProperty("pill", True); b.setCheckable(checkable); b.setCursor(Qt.PointingHandCursor); b.clicked.connect(fn); b.setToolTip(tr(tip)); self.tips.append((b, tip)); return b
+        self.icPlay, self.icPause = icon("play", "#ffffff"), icon("pause", "#ffffff")
+        self.bPlay = btn("play", "Play/Pause (Space)", self.toggle, False, 26, "#ffffff"); self.bPlay.setObjectName("playBtn"); self.bPlay.setIcon(self.icPlay)
         bStop = btn("stop", "Stop (S)", self.stop)
-        bPrev = btn("prev", "Previous (P)", lambda: self.play_idx(self.idx-1))
-        bNext = btn("next", "Next (N)", self.next)
+        bPrev = btn("prev", "Previous (P)", lambda: self.play_idx(self.idx-1), False, 22)
+        bNext = btn("next", "Next (N)", self.next, False, 22)
         bFs = btn("full", "Fullscreen (F)", self.fullscreen); bMini = btn("mini", "Mini player (Ctrl+M)", self.mini)
         self.bShuf = btn("shuffle", "Shuffle", self.set_shuffle, True)
-        self.bRep = QPushButton("⟲ off"); self.bRep.setToolTip("Repeat (R)"); self.bRep.clicked.connect(self.cycle_repeat)
-        self.bAB = QPushButton("A-B"); self.bAB.setToolTip("Loop A-B (L)"); self.bAB.clicked.connect(self.loop_ab)
-        self.bSpd = QPushButton("1x"); self.bSpd.setToolTip("Speed"); self.bSpd.clicked.connect(self.rate_menu)
-        self.pos = SeekSlider(); self.pos.setRange(0, 1000)
+        self.bRep = btn("repeat", "Repeat (R)", self.cycle_repeat, True)
+        self.bAB = pill("A-B", "Loop A-B (L)", self.loop_ab, True)
+        self.bSpd = pill("1x", "Speed", self.rate_menu)
+        self.bVol = btn("vol", "Mute", self.mute)
+        self.pos = SeekSlider(); self.pos.setObjectName("seek"); self.pos.setRange(0, 1000)
         self.pos.sliderPressed.connect(lambda: setattr(self, "seeking", True)); self.pos.sliderReleased.connect(self.seek)
         self.tl = QLabel("00:00"); self.tr = QLabel("00:00")
         self.live = QLabel("● LIVE"); self.live.setStyleSheet("color:#ff4d5e;font-weight:600"); self.live.hide()
@@ -213,13 +269,14 @@ class Player(QMainWindow):
         self.volL = QLabel("100%"); self.volL.setFixedWidth(40)
         self.vol.valueChanged.connect(lambda v: (self.ao.setVolume(v/100), self.volL.setText(f"{v}%"), self.cfg.setValue("vol", v)))
         sr = QHBoxLayout(); [sr.addWidget(w) for w in (self.tl, self.pos, self.tr, self.live)]
-        self.ctl = QWidget(); self.ctl.setObjectName("ctl"); cl = QVBoxLayout(self.ctl); cl.setContentsMargins(12, 6, 12, 8); cl.addLayout(sr)
-        row = QHBoxLayout(); [row.addWidget(w) for w in (self.bPlay, bStop, bPrev, bNext, self.bShuf, self.bRep, self.bAB, self.bSpd)]
-        row.addStretch(); row.addWidget(self.buf); [row.addWidget(w) for w in (bMini, bFs, self.vol, self.volL)]; cl.addLayout(row)
+        self.ctl = QWidget(); self.ctl.setObjectName("ctl"); cl = QVBoxLayout(self.ctl); cl.setContentsMargins(14, 8, 14, 10); cl.addLayout(sr)
+        row = QHBoxLayout(); row.setSpacing(4); [row.addWidget(w) for w in (self.bShuf, self.bRep, self.bAB)]
+        row.addStretch(); [row.addWidget(w) for w in (bStop, bPrev, self.bPlay, bNext)]
+        row.addStretch(); row.addWidget(self.buf); [row.addWidget(w) for w in (self.bSpd, bMini, bFs, self.bVol, self.vol, self.volL)]; cl.addLayout(row)
         c = QWidget(); l = QVBoxLayout(c); l.setContentsMargins(0, 0, 0, 0); l.setSpacing(0)
         l.addWidget(self.video, 1); l.addWidget(self.ctl); self.setCentralWidget(c)
         self.plw = QListWidget(); self.plw.itemDoubleClicked.connect(lambda i: self.play_idx(self.plw.row(i)))
-        self.dock = QDockWidget("Playlist", self)
+        self.dock = QDockWidget(tr("Playlist"), self)
         self.addDockWidget(Qt.RightDockWidgetArea, self.dock); self.dock.hide()
         self.osd = QLabel("", self.video); self.osd.setStyleSheet("background:rgba(16,16,20,200);color:#fff;padding:6px 12px;border-radius:8px;font-size:16px")
         self.osd.move(16, 16); self.osd.hide(); self.osdT = QTimer(self, singleShot=True, interval=1500, timeout=self.osd.hide)
@@ -235,11 +292,11 @@ class Player(QMainWindow):
         self.vol.setValue(int(self.cfg.value("vol", 100)))
         self.mp.mediaStatusChanged.connect(self.status_changed); self.mp.errorOccurred.connect(lambda e, m: self.say("Error: " + m))
         self.lib = QWidget(); ll = QVBoxLayout(self.lib); self.libFilter = QLineEdit(); self.libFilter.setPlaceholderText("Search library …")
-        self.libList = QListWidget(); lb = QPushButton("Add folder…"); lb.clicked.connect(self.lib_add)
+        self.libList = QListWidget(); lb = self.lbAdd = QPushButton(tr("Add folder…")); lb.setProperty("pill", True); lb.clicked.connect(self.lib_add)
         ll.addWidget(lb); ll.addWidget(self.libFilter); ll.addWidget(self.libList)
         self.libFilter.textChanged.connect(lambda t: self.filter_list(self.libList, t)); self.libFiles = []
         self.libList.itemDoubleClicked.connect(lambda i: (self.add([self.libFiles[self.libList.row(i)]]), self.play_idx(len(self.playlist)-1)))
-        self.libDock = QDockWidget("Library", self); self.libDock.setWidget(self.lib); self.addDockWidget(Qt.RightDockWidgetArea, self.libDock); self.libDock.hide()
+        self.libDock = QDockWidget(tr("Library"), self); self.libDock.setWidget(self.lib); self.addDockWidget(Qt.RightDockWidgetArea, self.libDock); self.libDock.hide()
         self.scanner = Scanner(self); self.scanner.done.connect(self.lib_done)
         self.plFilter = QLineEdit(); self.plFilter.setPlaceholderText("Filter playlist / channels …")
         self.plFilter.textChanged.connect(lambda t: self.filter_list(self.plw, t))
@@ -248,44 +305,44 @@ class Player(QMainWindow):
         self.upd = Updater(self); self.silent = True
         self.upd.found.connect(self.update_found); self.upd.none.connect(self.update_msg)
         self.upd.failed.connect(self.update_msg); self.upd.done.connect(self.update_ready)
-        self.menus(); QApplication.instance().installEventFilter(self)
+        self.retranslate(); QApplication.instance().installEventFilter(self)
         if self.cfg.value("libdirs", []): QTimer.singleShot(1500, self.lib_scan)
         if getattr(sys, "frozen", False) and self.cfg.value("autoupdate", "true") == "true": QTimer.singleShot(3000, self.upd.check)
         self.timer = QTimer(self, interval=200); self.timer.timeout.connect(self.tick); self.timer.start()
 
-    def say(self, t): self.osd.setText(t); self.osd.adjustSize(); self.osd.show(); self.osd.raise_(); self.osdT.start()
+    def say(self, t): self.osd.setText(tr(t)); self.osd.adjustSize(); self.osd.show(); self.osd.raise_(); self.osdT.start()
     def act(self, menu, text, fn, key=None, checkable=False):
-        a = QAction(text, self); a.setCheckable(checkable); a.triggered.connect(lambda _=False: fn())
+        a = QAction(tr(text), self); a.setCheckable(checkable); a.triggered.connect(lambda _=False: fn())
         if key: a.setShortcut(QKeySequence(key))
         menu.addAction(a); self.addAction(a); return a
     def menus(self):
-        mb = self.menuBar(); m = mb.addMenu("Media")
+        mb = self.mbar; m = mb.addMenu(tr("Media"))
         self.act(m, "Open File…", self.open_files, "Ctrl+O"); self.act(m, "Open Folder…", self.open_folder, "Ctrl+F")
-        self.act(m, "Open Network Share (\\\\server\\share, ftp)…", self.open_share, "Ctrl+Shift+O")
+        self.act(m, "Open Network Share (SMB/FTP)…", self.open_share, "Ctrl+Shift+O")
         self.act(m, "Open Network Stream / Livestream…", self.open_url, "Ctrl+N")
         self.act(m, "Open Playlist (M3U/PLS)…", self.open_playlist, "Ctrl+Shift+L"); self.act(m, "Save Playlist…", self.save_playlist)
         self.act(m, "Open Subtitle…", self.open_sub, "Ctrl+S")
-        self.recentM = m.addMenu("Recent"); self.fill_recent(); m.addSeparator(); self.act(m, "Quit", self.close, "Ctrl+Q")
-        p = mb.addMenu("Playback")
+        self.recentM = m.addMenu(tr("Recent")); self.fill_recent(); m.addSeparator(); self.act(m, "Quit", self.close, "Ctrl+Q")
+        p = mb.addMenu(tr("Playback"))
         self.act(p, "Play/Pause", self.toggle, "Space"); self.act(p, "Stop", self.stop, "S")
         self.act(p, "Next", self.next, "N"); self.act(p, "Previous", lambda: self.play_idx(self.idx-1), "P")
         self.act(p, "Jump +10s", lambda: self.jump(10000), "Right"); self.act(p, "Jump -10s", lambda: self.jump(-10000), "Left")
         self.act(p, "Jump +1min", lambda: self.jump(60000), "Ctrl+Right"); self.act(p, "Jump -1min", lambda: self.jump(-60000), "Ctrl+Left")
         self.act(p, "Frame step", self.frame_step, "E")
         self.act(p, "Loop A-B", self.loop_ab, "L"); self.act(p, "Repeat mode", self.cycle_repeat, "R")
-        sp = p.addMenu("Speed")
+        sp = p.addMenu(tr("Speed"))
         for r in (0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 2.0, 3.0, 4.0): self.act(sp, f"{r}x", lambda r=r: self.set_rate(r))
         self.act(sp, "Faster", lambda: self.set_rate(self.mp.playbackRate()*1.25), "+"); self.act(sp, "Slower", lambda: self.set_rate(self.mp.playbackRate()/1.25), "-")
         self.act(sp, "Normal", lambda: self.set_rate(1.0), "=")
-        a = mb.addMenu("Audio")
+        a = mb.addMenu(tr("Audio"))
         self.act(a, "Volume up", lambda: self.vol.setValue(self.vol.value()+5), "Up"); self.act(a, "Volume down", lambda: self.vol.setValue(self.vol.value()-5), "Down")
         self.act(a, "Mute", self.mute, "M")
-        self.audM = a.addMenu("Audio Track"); self.audM.aboutToShow.connect(lambda: self.fill_tracks(self.audM, self.mp.audioTracks(), self.mp.activeAudioTrack(), self.mp.setActiveAudioTrack))
-        v = mb.addMenu("Video")
+        self.audM = a.addMenu(tr("Audio Track")); self.audM.aboutToShow.connect(lambda: self.fill_tracks(self.audM, self.mp.audioTracks(), self.mp.activeAudioTrack(), self.mp.setActiveAudioTrack))
+        v = mb.addMenu(tr("Video"))
         self.act(v, "Fullscreen", self.fullscreen, "F"); self.act(v, "Exit fullscreen", lambda: self.isFullScreen() and self.fullscreen(), "Esc")
         self.act(v, "Always on top", self.ontop, "Ctrl+T", True); self.act(v, "Snapshot", self.snap, "Shift+S")
-        self.subM = v.addMenu("Subtitle Track"); self.subM.aboutToShow.connect(self.fill_subs)
-        asp = v.addMenu("Aspect Ratio"); g = QActionGroup(self)
+        self.subM = v.addMenu(tr("Subtitle Track")); self.subM.aboutToShow.connect(self.fill_subs)
+        asp = v.addMenu(tr("Aspect Ratio")); g = QActionGroup(self)
         for t, mode in (("Fit", Qt.KeepAspectRatio), ("Fill (crop)", Qt.KeepAspectRatioByExpanding), ("Stretch", Qt.IgnoreAspectRatio)):
             ac = self.act(asp, t, lambda mode=mode, t=t: (self.video.setAspectRatioMode(mode), self.say(t)), None, True); g.addAction(ac); ac.setChecked(t == "Fit")
         self.act(v, "Subtitle delay +100ms", lambda: self.sub_delay(100), "H"); self.act(v, "Subtitle delay -100ms", lambda: self.sub_delay(-100), "G")
@@ -293,12 +350,12 @@ class Player(QMainWindow):
         self.act(v, "Mini player", self.mini, "Ctrl+M")
         self.act(v, "Playlist", lambda: self.dock.setVisible(not self.dock.isVisible()), "Ctrl+L")
         self.act(v, "Library", lambda: self.libDock.setVisible(not self.libDock.isVisible()), "Ctrl+B")
-        t = mb.addMenu("Tools"); self.act(t, "Settings…", self.settings, "Ctrl+,")
+        t = mb.addMenu(tr("Tools")); self.act(t, "Settings…", self.settings, "Ctrl+,")
         if sys.platform == "win32": self.act(t, "Use Raphplay for video files…", self.make_default)
-        h = mb.addMenu("Help")
+        h = mb.addMenu(tr("Help"))
         self.act(h, "Check for Updates…", self.manual_update)
         au = self.act(h, "Check automatically at start", self.toggle_auto, None, True); au.setChecked(self.cfg.value("autoupdate", "true") == "true")
-        self.act(h, f"About (build {VERSION})", lambda: QMessageBox.information(self, "Raphplay", f"Raphplay build {VERSION}"))
+        self.act(h, tr("About (build {v})").format(v=VERSION), lambda: QMessageBox.information(self, "Raphplay", f"Raphplay build {VERSION}"))
     # ---- subtitles
     def load_subs_for(self, p):
         self.subs = []; self.subDelay = 0; self.subLabel.hide()
@@ -346,18 +403,19 @@ class Player(QMainWindow):
     # ---- theme / settings
     def apply_theme(self):
         a, b = THEMES.get(self.cfg.value("theme", "Violet"), THEMES["Violet"])
-        QApplication.instance().setStyleSheet(QSS.replace(BASE_ACCENT2, b).replace(BASE_ACCENT, a))
-        self.icPlay, self.icPause = icon("play"), icon("pause")
+        QApplication.instance().setStyleSheet(QSS.replace(BASE_ACCENT2[1:], b[1:]).replace(BASE_ACCENT[1:], a[1:]))
     def settings(self):
-        d = QDialog(self); d.setWindowTitle("Settings"); f = QFormLayout(d)
+        global LANG
+        d = QDialog(self); d.setWindowTitle(tr("Settings")); f = QFormLayout(d)
+        lg = QComboBox(); [lg.addItem(n, c) for c, n in i18n.LANGS]; lg.setCurrentIndex(lg.findData(LANG))
         th = QComboBox(); th.addItems(list(THEMES)); th.setCurrentText(self.cfg.value("theme", "Violet"))
-        au = QCheckBox("Check for updates at start"); au.setChecked(self.cfg.value("autoupdate", "true") == "true")
-        rs = QCheckBox("Resume where I stopped"); rs.setChecked(self.cfg.value("resume", "true") == "true")
-        f.addRow("Accent colour", th); f.addRow(au); f.addRow(rs)
+        au = QCheckBox(tr("Check for updates at start")); au.setChecked(self.cfg.value("autoupdate", "true") == "true")
+        rs = QCheckBox(tr("Resume where I stopped")); rs.setChecked(self.cfg.value("resume", "true") == "true")
+        f.addRow(tr("Language"), lg); f.addRow(tr("Accent colour"), th); f.addRow(au); f.addRow(rs)
         bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel); bb.accepted.connect(d.accept); bb.rejected.connect(d.reject); f.addRow(bb)
         if d.exec():
             self.cfg.setValue("theme", th.currentText()); self.cfg.setValue("autoupdate", "true" if au.isChecked() else "false"); self.cfg.setValue("resume", "true" if rs.isChecked() else "false")
-            self.apply_theme()
+            LANG = lg.currentData(); self.cfg.setValue("lang", LANG); self.apply_theme(); self.retranslate()
     def make_default(self):
         try: register_defaults(); self.say("Registered - choose Raphplay in the Windows window")
         except Exception as e: self.say(f"Failed: {e}")
@@ -365,9 +423,8 @@ class Player(QMainWindow):
     def mini(self):
         self.mini_on = not self.mini_on; m = self.mini_on
         if m: self.normalGeo = self.geometry()
-        self.menuBar().setVisible(not m); self.ctl.setVisible(not m); self.dock.hide(); self.libDock.hide()
-        self.setWindowFlags((self.windowFlags() | Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint) if m else (self.windowFlags() & ~Qt.FramelessWindowHint & ~Qt.WindowStaysOnTopHint))
-        self.show()
+        self.tbar.setVisible(not m); self.ctl.setVisible(not m); self.dock.hide(); self.libDock.hide()
+        self.setWindowFlag(Qt.WindowStaysOnTopHint, m); self.show()
         if m: self.resize(440, 250)
         else: self.setGeometry(self.normalGeo)
     def mousePressEvent(self, e):
@@ -387,6 +444,26 @@ class Player(QMainWindow):
         self.libFiles = files; self.libList.clear()
         for f in files: self.libList.addItem(os.path.splitext(os.path.basename(f))[0])
         self.say(f"Library: {len(files)} files")
+    def retranslate(self):
+        for a in self.actions(): self.removeAction(a)
+        self.mbar.clear(); self.menus(); self.mbar.adjustSize()
+        for w, k in self.tips: w.setToolTip(tr(k))
+        self.dock.setWindowTitle(tr("Playlist")); self.libDock.setWindowTitle(tr("Library"))
+        self.plFilter.setPlaceholderText(tr("Filter playlist / channels …")); self.libFilter.setPlaceholderText(tr("Search library …")); self.lbAdd.setText(tr("Add folder…"))
+        self.tbar.sync()
+    def toggle_max(self): self.showNormal() if self.isMaximized() else self.showMaximized()
+    def changeEvent(self, e):
+        if e.type() == QEvent.WindowStateChange and hasattr(self, "tbar"): self.tbar.sync()
+        super().changeEvent(e)
+    def edges_at(self, gp):
+        e = Qt.Edge(0)
+        if self.isMaximized() or self.isFullScreen(): return e
+        p = self.mapFromGlobal(gp); w, h, m = self.width(), self.height(), 6
+        if p.x() < m: e |= Qt.LeftEdge
+        if p.x() >= w-m: e |= Qt.RightEdge
+        if p.y() < m: e |= Qt.TopEdge
+        if p.y() >= h-m: e |= Qt.BottomEdge
+        return e
     def toggle_auto(self): self.cfg.setValue("autoupdate", "false" if self.cfg.value("autoupdate", "true") == "true" else "true")
     def manual_update(self):
         if not getattr(sys, "frozen", False): return self.say("Updates work in the installed .exe only")
@@ -396,7 +473,7 @@ class Player(QMainWindow):
         self.silent = True
     def update_found(self, build, name, url):
         self.silent = True
-        if QMessageBox.question(self, "Update available", f"{name} is available (you have build {VERSION}).\nInstall now? Raphplay restarts afterwards.") == QMessageBox.Yes:
+        if QMessageBox.question(self, tr("Update available"), tr("{n} is available (you have build {v}).").format(n=name, v=VERSION) + "\n" + tr("Install now? Raphplay restarts afterwards.")) == QMessageBox.Yes:
             self.say("Downloading update …"); self.upd.download(url)
     def update_ready(self, path):
         self.save_pos(); apply_update(path); QApplication.quit()
@@ -411,7 +488,7 @@ class Player(QMainWindow):
             name = t.stringValue(QMediaMetaData.Language) or t.stringValue(QMediaMetaData.Title) or f"Track {i+1}"
             a = self.act(menu, str(name), lambda i=i: setter(i), None, True); a.setChecked(i == cur)
     def fill_subs(self): self.fill_tracks(self.subM, self.mp.subtitleTracks(), self.mp.activeSubtitleTrack(), self.mp.setActiveSubtitleTrack, True)
-    def mute(self): self.ao.setMuted(not self.ao.isMuted()); self.say("Mute" if self.ao.isMuted() else "Sound on")
+    def mute(self): self.ao.setMuted(not self.ao.isMuted()); self.bVol.setIcon(icon("mute" if self.ao.isMuted() else "vol")); self.say("Mute" if self.ao.isMuted() else "Sound on")
 
     def add(self, paths):
         for p in paths:
@@ -455,7 +532,7 @@ class Player(QMainWindow):
 
     def play_idx(self, i):
         if not 0 <= i < len(self.playlist): return
-        self.save_pos(); self.idx = i; p = self.playlist[i]; self.ab = [None, None]; self.bAB.setText("A-B")
+        self.save_pos(); self.idx = i; p = self.playlist[i]; self.ab = [None, None]; self.bAB.setText("A-B"); self.bAB.setChecked(False)
         self.plw.setCurrentRow(i); self.mp.setSource(QUrl(p) if is_url(p) else QUrl.fromLocalFile(p)); self.mp.play()
         self.setWindowTitle(f"{self.plw.item(i).text()} - Raphplay"); self.load_subs_for(p)
         self.pm.setSource(QUrl.fromLocalFile(p) if not is_url(p) else QUrl()); self.pSrc = None if is_url(p) else p; self.pm.pause()
@@ -492,10 +569,10 @@ class Player(QMainWindow):
     def seek(self): self.mp.setPosition(int(self.pos.value()/1000*self.mp.duration())); self.seeking = False
     def loop_ab(self):
         t = self.mp.position()
-        if self.ab[0] is None: self.ab[0] = t; self.bAB.setText("A-…"); self.say("Loop A set")
+        if self.ab[0] is None: self.ab[0] = t; self.bAB.setText("A-…"); self.bAB.setChecked(True); self.say("Loop A set")
         elif self.ab[1] is None: self.ab[1] = t; self.bAB.setText("A-B ✓"); self.say("Loop A-B on")
-        else: self.ab = [None, None]; self.bAB.setText("A-B"); self.say("Loop off")
-    def cycle_repeat(self): self.repeat = (self.repeat+1) % 3; self.bRep.setText(["⟲ off", "⟲ all", "⟲ one"][self.repeat])
+        else: self.ab = [None, None]; self.bAB.setText("A-B"); self.bAB.setChecked(False); self.say("Loop off")
+    def cycle_repeat(self): self.repeat = (self.repeat+1) % 3; self.bRep.setChecked(self.repeat > 0); self.bRep.setText(["", "", "1"][self.repeat])
     def set_shuffle(self): self.shuffle = self.bShuf.isChecked(); self.say("Shuffle " + ("on" if self.shuffle else "off"))
     def ontop(self):
         self.setWindowFlag(Qt.WindowStaysOnTopHint, not bool(self.windowFlags() & Qt.WindowStaysOnTopHint)); self.show()
@@ -505,14 +582,14 @@ class Player(QMainWindow):
         d = os.path.join(os.path.expanduser("~"), "Pictures"); os.makedirs(d, exist_ok=True)
         img.save(os.path.join(d, f"raphplay_{fmt(self.mp.position()).replace(':','-')}.png")); self.say("Snapshot saved")
     def fullscreen(self):
-        fs = not self.isFullScreen(); self.menuBar().setVisible(not fs); self.ctl.setVisible(not fs); self.dock.setVisible(False); self.libDock.setVisible(False)
+        fs = not self.isFullScreen(); self.tbar.setVisible(not fs); self.ctl.setVisible(not fs); self.dock.setVisible(False); self.libDock.setVisible(False)
         self.showFullScreen() if fs else (self.showNormal(), self.video.unsetCursor())
     def tick(self):
         pl = self.mp.playbackState() == QMediaPlayer.PlayingState
         self.bPlay.setIcon(self.icPause if pl else self.icPlay)
         n = self.mp.duration(); t = self.mp.position(); live = n <= 0 and self.mp.mediaStatus() in (QMediaPlayer.LoadedMedia, QMediaPlayer.BufferedMedia, QMediaPlayer.BufferingMedia) and self.idx >= 0
         self.live.setVisible(live); self.pos.setEnabled(not live)
-        self.buf.setText("Buffering …" if self.mp.mediaStatus() in (QMediaPlayer.LoadingMedia, QMediaPlayer.StalledMedia, QMediaPlayer.BufferingMedia) else "")
+        self.buf.setText(tr("Buffering …") if self.mp.mediaStatus() in (QMediaPlayer.LoadingMedia, QMediaPlayer.StalledMedia, QMediaPlayer.BufferingMedia) else "")
         if not self.seeking and not live and n > 0: self.pos.setValue(int(t/n*1000))
         self.tl.setText(fmt(t)); self.tr.setText("LIVE" if live else fmt(n))
         self.show_sub(t)
@@ -521,6 +598,19 @@ class Player(QMainWindow):
             self.idle += 1
             if self.idle > 15: self.ctl.setVisible(False); self.video.setCursor(Qt.BlankCursor)
     def eventFilter(self, o, e):
+        t = e.type()
+        if t in (QEvent.MouseMove, QEvent.MouseButtonPress) and isinstance(o, QWidget) and o.window() is self and not self.mini_on * 0:
+            ed = self.edges_at(e.globalPosition().toPoint())
+            if t == QEvent.MouseMove and not e.buttons():
+                cur = None
+                if ed in (Qt.LeftEdge, Qt.RightEdge): cur = Qt.SizeHorCursor
+                elif ed in (Qt.TopEdge, Qt.BottomEdge): cur = Qt.SizeVerCursor
+                elif ed in (Qt.LeftEdge | Qt.TopEdge, Qt.RightEdge | Qt.BottomEdge): cur = Qt.SizeFDiagCursor
+                elif ed in (Qt.RightEdge | Qt.TopEdge, Qt.LeftEdge | Qt.BottomEdge): cur = Qt.SizeBDiagCursor
+                if cur and not getattr(self, "_ovr", False): QApplication.setOverrideCursor(cur); self._ovr = True
+                elif not cur and getattr(self, "_ovr", False): QApplication.restoreOverrideCursor(); self._ovr = False
+            elif t == QEvent.MouseButtonPress and e.button() == Qt.LeftButton and ed and self.windowHandle():
+                self.windowHandle().startSystemResize(ed); return True
         if e.type() == QEvent.MouseMove and self.isFullScreen():
             self.idle = 0; self.ctl.setVisible(True); self.video.unsetCursor()
         return super().eventFilter(o, e)
