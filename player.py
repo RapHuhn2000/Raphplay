@@ -313,7 +313,7 @@ def register_defaults():
         setv(r"Software\Raphplay\Capabilities\FileAssociations", e, "Raphplay.Media")
         setv(r"Software\Classes\\" + e + r"\OpenWithProgids", "Raphplay.Media", "")
     setv(r"Software\RegisteredApplications", "Raphplay", r"Software\Raphplay\Capabilities")
-    os.startfile("ms-settings:defaultapps")
+    os.startfile("ms-settings:defaultapps?registeredAppUser=Raphplay")
 
 PLS = (".m3u", ".m3u8", ".pls")
 STREAMS = ("http://", "https://", "rtsp://", "rtmp://", "rtp://", "udp://", "mms://", "srt://", "ftp://")
@@ -549,7 +549,8 @@ class Player(QMainWindow):
         md = QComboBox(); [md.addItem(tr(n), n) for n in ("Dark", "AMOLED black", "Light")]; md.setCurrentIndex(max(0, md.findData(self.cfg.value("mode", "Dark"))))
         mk = QCheckBox(tr("Global media keys")); mk.setChecked(self.cfg.value("mediakeys", "true") == "true")
         f.addRow(tr("Language"), lg); f.addRow(tr("Appearance"), md); f.addRow(tr("Accent colour"), th); f.addRow(au); f.addRow(rs)
-        if sys.platform == "win32": f.addRow(mk)
+        if sys.platform == "win32":
+            f.addRow(mk); db = QPushButton(tr("Use Raphplay for video files…")); db.clicked.connect(self.make_default); f.addRow(db)
         bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel); bb.accepted.connect(d.accept); bb.rejected.connect(d.reject); f.addRow(bb)
         if d.exec():
             self.cfg.setValue("theme", th.currentText()); self.cfg.setValue("mode", md.currentData()); self.cfg.setValue("mediakeys", "true" if mk.isChecked() else "false"); self.media_keys(); self.cfg.setValue("autoupdate", "true" if au.isChecked() else "false"); self.cfg.setValue("resume", "true" if rs.isChecked() else "false")
