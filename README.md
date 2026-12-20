@@ -1,6 +1,5 @@
 # Raphplay
 
-**Website:** https://raphuhn2000.github.io/Raphplay/
 
 <p align="center"><img src="logo.svg" width="128"></p>
 
