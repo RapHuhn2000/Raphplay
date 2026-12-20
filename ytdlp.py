@@ -42,9 +42,12 @@ def _fail(r):
     lines = [l for l in (r.stderr or "").strip().splitlines() if l.strip()]
     return RuntimeError(re.sub(r"^ERROR:\s*", "", lines[-1]) if lines else f"exit code {r.returncode}")
 
-def resolve(url, data_dir, status=None):
+FMT = "best[height<=1080][vcodec^=avc1]/best[height<=1080]/best"
+FMT_LOW = "best[height<=480][vcodec^=avc1]/best[height<=480]/worst"
+
+def resolve(url, data_dir, status=None, fmt=FMT):
     exe = ensure(data_dir, status)
-    args = ["-j", "--no-playlist", "--no-warnings", "-f", "best[height<=1080]/best", url]
+    args = ["-j", "--no-playlist", "--no-warnings", "-f", fmt, url]
     r = _run(exe, args)
     if r.returncode != 0: update(exe); r = _run(exe, args)       # site changed? update the engine once and retry
     if r.returncode != 0 or not r.stdout.strip(): raise _fail(r)

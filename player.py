@@ -421,7 +421,7 @@ class Player(QMainWindow):
         self.pos.hovered.connect(self.preview); self.pos.left.connect(self.pop.hide)
         self.mini_on = False; self.drag = None
         self.vol.setValue(int(self.cfg.value("vol", 100)))
-        self.mp.metaDataChanged.connect(self.on_meta); self.mp.mediaStatusChanged.connect(self.status_changed); self.mp.errorOccurred.connect(lambda e, m: self.say("Error: " + m))
+        self.mp.metaDataChanged.connect(self.on_meta); self.mp.mediaStatusChanged.connect(self.status_changed); self.mp.errorOccurred.connect(self.on_mp_error)
         self.lib = QWidget(); ll = QVBoxLayout(self.lib); self.libFilter = QLineEdit(); self.libFilter.setPlaceholderText("Search library …")
         self.libList = QListWidget(); lb = self.lbAdd = QPushButton(tr("Add folder…")); lb.setProperty("pill", True); lb.clicked.connect(self.lib_add)
         ll.addWidget(lb); ll.addWidget(self.libFilter); ll.addWidget(self.libList)
@@ -630,12 +630,19 @@ class Player(QMainWindow):
     def update_ready(self, path):
         self.save_pos(); apply_update(path); QApplication.quit()
     # ---- web video (yt-dlp)
-    def load_source(self, p):
+    def on_mp_error(self, e, m):
+        self.say("Error: " + m)
+        o = getattr(self, "ytCur", None)
+        if o and not getattr(self, "ytRetried", False):      # stream does not play: retry once in lower quality
+            self.ytRetried = True; self.load_source(o, ytdlp.FMT_LOW, True)
+    def load_source(self, p, fmt=None, retry=False):
+        if not retry: self.ytRetried = False
+        self.ytCur = p if ytdlp.needs_engine(p) else None
         if not ytdlp.needs_engine(p):
             self.mp.setSource(QUrl(p) if is_url(p) else QUrl.fromLocalFile(p)); self.mp.play(); return
         self.mp.stop(); self.yt_tok += 1; tok = self.yt_tok; self.say("Loading video …")
         def go():
-            try: d = {"tok": tok, "orig": p, "info": ytdlp.resolve(p, self.ytdir, self.ytStatus.emit)}
+            try: d = {"tok": tok, "orig": p, "info": ytdlp.resolve(p, self.ytdir, self.ytStatus.emit, fmt or ytdlp.FMT)}
             except Exception as e: d = {"tok": tok, "orig": p, "err": str(e)}
             self.ytDone.emit(d)
         threading.Thread(target=go, daemon=True).start()
