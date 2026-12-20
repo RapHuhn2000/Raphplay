@@ -1,5 +1,5 @@
 """Raphplay - media player."""
-import sys, os, random
+import sys, os, random, re, urllib.parse
 from PySide6.QtCore import Qt, QTimer, QSettings, QEvent
 from PySide6.QtGui import QAction, QActionGroup, QKeySequence
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QPushButton,
@@ -14,17 +14,39 @@ QMenu::item:selected{background:#33333d} QMenu::separator{height:1px;background:
 QPushButton{background:transparent;border:none;min-width:20px;min-height:20px;padding:6px;border-radius:8px}
 QPushButton:hover{background:#33333d} QPushButton:pressed,QPushButton:checked{background:#7c5cff}
 QSlider::groove:horizontal{height:4px;background:#3a3a46;border-radius:2px}
-QSlider::sub-page:horizontal{background:#7c5cff;border-radius:2px}
+QSlider::sub-page:horizontal{background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #7c5cff,stop:1 #c084fc);border-radius:2px}
 QSlider::handle:horizontal{background:#fff;width:12px;margin:-5px 0;border-radius:6px}
 QSlider::handle:horizontal:hover{background:#7c5cff}
 QDockWidget::title{background:#101014;padding:6px}
 QListWidget{background:#15151a;border:none} QListWidget::item{padding:6px;border-radius:6px}
 QListWidget::item:selected{background:#7c5cff;color:#fff}
 QToolTip{background:#1b1b22;color:#e8e8ee;border:1px solid #3a3a46}
-#ctl{background:#1b1b22;border-top:1px solid #3a3a46} #ctl QWidget{background:transparent}
+#ctl{background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 #1d1d26,stop:1 #14141a);border-top:1px solid #3a3a46} #ctl QWidget{background:transparent}
 """
+PLS = (".m3u", ".m3u8", ".pls")
+STREAMS = ("http://", "https://", "rtsp://", "rtmp://", "rtp://", "udp://", "mms://", "mmsh://", "srt://", "ftp://", "sftp://", "smb://", "nfs://", "dav://", "davs://", "ssh://")
+CACHE = {"Low latency (0.3 s)": 300, "Normal (1.5 s)": 1500, "Stable (5 s)": 5000, "Very stable (10 s)": 10000}
 EXTS = (".mp4",".mkv",".avi",".mov",".webm",".wmv",".flv",".m4v",".ts",".mp3",".flac",".wav",".ogg",".m4a",".aac",".opus")
 EQ = ["Flat","Bass Boost","Treble Boost","Rock","Pop","Jazz","Classical","Live"]
+
+def is_url(p): return p.lower().startswith(STREAMS)
+def norm(p):
+    """UNC paths (\\\\server\\share), smb:// and URLs are accepted as typed."""
+    p = p.strip().strip('"')
+    if p.startswith("file:///"): p = urllib.parse.unquote(p[8:])
+    return p
+def read_playlist(f):
+    out = []; base = os.path.dirname(f)
+    for line in open(f, encoding="utf-8", errors="ignore"):
+        line = line.strip()
+        if f.lower().endswith(".pls"):
+            m = re.match(r"File\d+=(.+)", line, re.I)
+            if m: line = m.group(1)
+            else: continue
+        elif not line or line.startswith("#"): continue
+        out.append(line if is_url(line) or os.path.isabs(line) else os.path.join(base, line))
+    return out
+def title_of(p): return p if is_url(p) else (os.path.basename(p.rstrip("/\\")) or p)
 
 def fmt(ms):
     s = max(ms, 0)//1000; h, r = divmod(s, 3600); m, s = divmod(r, 60)
@@ -35,8 +57,9 @@ class Player(QMainWindow):
         super().__init__()
         self.cfg = QSettings("Raphplay", "Raphplay")
         self.setWindowTitle("Raphplay"); self.resize(1100, 680); self.setAcceptDrops(True)
-        self.inst = vlc.Instance(); self.mp = self.inst.media_player_new()
+        self.inst = vlc.Instance("--avcodec-hw=any", "--drop-late-frames", "--skip-frames", "--no-video-title-show", "--no-snapshot-preview", "--quiet"); self.mp = self.inst.media_player_new()
         self.playlist = []; self.idx = -1; self.seeking = False
+        self.cache = int(self.cfg.value("cache", 1500)); self.rec = None
         self.ab = [None, None]; self.repeat = 0; self.shuffle = False; self.idle = 0
         self.video = QFrame(); self.video.setStyleSheet("background:#000"); self.video.setMouseTracking(True)
         if sys.platform == "win32": self.mp.set_hwnd(int(self.video.winId()))
@@ -56,13 +79,15 @@ class Player(QMainWindow):
         self.pos = QSlider(Qt.Horizontal); self.pos.setRange(0, 1000)
         self.pos.sliderPressed.connect(lambda: setattr(self, "seeking", True)); self.pos.sliderReleased.connect(self.seek)
         self.tl = QLabel("00:00"); self.tr = QLabel("00:00")
+        self.live = QLabel("● LIVE"); self.live.setStyleSheet("color:#ff4d5e;font-weight:600"); self.live.hide()
+        self.buf = QLabel(""); self.buf.setStyleSheet("color:#8c88a8")
         self.vol = QSlider(Qt.Horizontal); self.vol.setRange(0, 200); self.vol.setFixedWidth(110)
         self.vol.valueChanged.connect(lambda v: (self.mp.audio_set_volume(v), self.volL.setText(f"{v}%"), self.cfg.setValue("vol", v)))
         self.volL = QLabel("100%"); self.volL.setFixedWidth(40)
-        sr = QHBoxLayout(); [sr.addWidget(w) for w in (self.tl, self.pos, self.tr)]
+        sr = QHBoxLayout(); [sr.addWidget(w) for w in (self.tl, self.pos, self.tr, self.live)]
         self.ctl = QWidget(); self.ctl.setObjectName("ctl"); cl = QVBoxLayout(self.ctl); cl.setContentsMargins(12, 6, 12, 8); cl.addLayout(sr)
         row = QHBoxLayout(); [row.addWidget(w) for w in (self.bPlay, bStop, bPrev, bNext, self.bShuf, self.bRep, self.bAB, self.bSpd)]
-        row.addStretch(); [row.addWidget(w) for w in (bFs, self.vol, self.volL)]; cl.addLayout(row)
+        row.addStretch(); row.addWidget(self.buf); [row.addWidget(w) for w in (bFs, self.vol, self.volL)]; cl.addLayout(row)
         c = QWidget(); l = QVBoxLayout(c); l.setContentsMargins(0, 0, 0, 0); l.setSpacing(0)
         l.addWidget(self.video, 1); l.addWidget(self.ctl); self.setCentralWidget(c)
         self.plw = QListWidget(); self.plw.itemDoubleClicked.connect(lambda i: self.play_idx(self.plw.row(i)))
@@ -83,7 +108,13 @@ class Player(QMainWindow):
     def menus(self):
         mb = self.menuBar(); m = mb.addMenu("Media")
         self.act(m, "Open File…", self.open_files, "Ctrl+O"); self.act(m, "Open Folder…", self.open_folder, "Ctrl+F")
-        self.act(m, "Open Network Stream…", self.open_url, "Ctrl+N"); self.act(m, "Open Subtitle…", self.open_sub, "Ctrl+S")
+        self.act(m, "Open Network Share (SMB/UNC/NFS/FTP)…", self.open_share, "Ctrl+Shift+O")
+        self.act(m, "Open Network Stream / Livestream…", self.open_url, "Ctrl+N")
+        self.act(m, "Open Playlist (M3U/PLS)…", self.open_playlist, "Ctrl+Shift+L"); self.act(m, "Save Playlist…", self.save_playlist)
+        self.act(m, "Record Stream…", self.record, "Ctrl+R")
+        cm = m.addMenu("Network Caching"); cg = QActionGroup(self)
+        for t, v in CACHE.items():
+            a = self.act(cm, t, lambda v=v: self.set_cache(v), None, True); a.setChecked(v == self.cache); cg.addAction(a); self.act(m, "Open Subtitle…", self.open_sub, "Ctrl+S")
         self.recentM = m.addMenu("Recent"); self.fill_recent(); m.addSeparator(); self.act(m, "Quit", self.close, "Ctrl+Q")
         p = mb.addMenu("Playback")
         self.act(p, "Play/Pause", self.toggle, "Space"); self.act(p, "Stop", self.stop, "S")
@@ -128,12 +159,20 @@ class Player(QMainWindow):
         else: self.mp.video_set_spu_delay(self.mp.video_get_spu_delay()+us); self.say(f"Sub delay {self.mp.video_get_spu_delay()//1000} ms")
     def add(self, paths):
         for p in paths:
+            p = norm(p)
             if os.path.isdir(p):
                 for f in sorted(os.listdir(p)):
-                    if f.lower().endswith(EXTS): self._add1(os.path.join(p, f))
+                    if f.lower().endswith(EXTS + PLS): self._add1(os.path.join(p, f))
             else: self._add1(p)
         if self.idx < 0 and self.playlist: self.play_idx(0)
-    def _add1(self, p): self.playlist.append(p); self.plw.addItem(os.path.basename(p) if os.path.exists(p) else p)
+    def _add1(self, p):
+        p = norm(p)
+        if p.lower().endswith(PLS) and (os.path.isfile(p) or p.lower().startswith(("http://", "https://"))):
+            try:
+                for q in read_playlist(p): self._add1(q)
+                return
+            except OSError: pass
+        self.playlist.append(p); self.plw.addItem(title_of(p))
     def open_files(self):
         f, _ = QFileDialog.getOpenFileNames(self, "Open", self.cfg.value("dir", ""), "Media (*" + " *".join(EXTS) + ");;All (*.*)")
         if f: self.cfg.setValue("dir", os.path.dirname(f[0])); self.add(f)
@@ -141,16 +180,39 @@ class Player(QMainWindow):
         d = QFileDialog.getExistingDirectory(self, "Folder", self.cfg.value("dir", ""))
         if d: self.cfg.setValue("dir", d); self.add([d])
     def open_url(self):
-        u, ok = QInputDialog.getText(self, "Network Stream", "URL:")
-        if ok and u: self.add([u])
+        u, ok = QInputDialog.getText(self, "Network Stream / Livestream", "URL (http, https, m3u8, rtsp, rtmp, udp, srt …):")
+        if ok and u.strip(): self.add([u])
+    def open_share(self):
+        u, ok = QInputDialog.getText(self, "Network Share", "\\\\server\\share  or  smb://user:pass@server/share/folder  (also nfs://, ftp://, sftp://):")
+        if not (ok and u.strip()): return
+        u = norm(u)
+        if os.path.isdir(u): self.cfg.setValue("dir", u); self.add([u]); self.say("Share loaded")
+        elif os.path.isfile(u) or is_url(u): self.add([u])
+        else: self.say("Share not reachable")
+    def open_playlist(self):
+        f, _ = QFileDialog.getOpenFileName(self, "Playlist", self.cfg.value("dir", ""), "Playlists (*.m3u *.m3u8 *.pls)")
+        if f: self.add([f])
+    def save_playlist(self):
+        f, _ = QFileDialog.getSaveFileName(self, "Save Playlist", "playlist.m3u8", "M3U (*.m3u8 *.m3u)")
+        if f:
+            with open(f, "w", encoding="utf-8") as fh: fh.write("#EXTM3U\n" + "\n".join(self.playlist) + "\n")
+    def set_cache(self, v): self.cache = v; self.cfg.setValue("cache", v); self.say(f"Caching {v} ms")
+    def record(self):
+        if self.idx < 0: return
+        f, _ = QFileDialog.getSaveFileName(self, "Record to", "recording.ts", "Transport Stream (*.ts);;MP4 (*.mp4)")
+        if f: self.rec = f; self.play_idx(self.idx); self.say("Recording …")
     def open_sub(self):
         f, _ = QFileDialog.getOpenFileName(self, "Subtitle", "", "Subtitles (*.srt *.ass *.ssa *.sub *.vtt)")
         if f: self.mp.add_slave(vlc.MediaSlaveType.subtitle, "file:///" + f.replace("\\", "/").lstrip("/"), True); self.say("Subtitle loaded")
     def play_idx(self, i):
         if not 0 <= i < len(self.playlist): return
         self.save_pos(); self.idx = i; p = self.playlist[i]; self.ab = [None, None]; self.bAB.setText("A-B")
-        self.plw.setCurrentRow(i); self.mp.set_media(self.inst.media_new(p)); self.mp.play()
-        self.setWindowTitle(f"{self.plw.item(i).text()} - Raphplay")
+        self.plw.setCurrentRow(i); md = self.inst.media_new(p); md.add_option(f":network-caching={self.cache}"); md.add_option(":file-caching=300")
+        if self.rec:
+            mux = "mp4" if self.rec.lower().endswith(".mp4") else "ts"
+            md.add_option(":sout=#duplicate{dst=display,dst=std{access=file,mux=" + mux + ",dst='" + self.rec.replace("\\", "/") + "'}}"); self.rec = None
+        self.mp.set_media(md); self.mp.play()
+        self.setWindowTitle(f"{self.plw.item(i).text()} - Raphplay"); self.live.setVisible(is_url(p) and not p.lower().endswith(EXTS))
         rec = [x for x in (self.cfg.value("recent", []) or []) if x != p]; self.cfg.setValue("recent", ([p] + rec)[:10]); self.fill_recent()
         last = self.cfg.value("pos/" + p)
         if last and float(last) > 5000: QTimer.singleShot(600, lambda: self.mp.set_time(int(float(last))))
@@ -193,13 +255,17 @@ class Player(QMainWindow):
     def tick(self):
         pl = self.mp.is_playing()
         self.bPlay.setIcon(self.style().standardIcon(QStyle.SP_MediaPause if pl else QStyle.SP_MediaPlay))
-        if not self.seeking: self.pos.setValue(int(max(self.mp.get_position(), 0)*1000))
-        t = self.mp.get_time(); self.tl.setText(fmt(t)); self.tr.setText(fmt(self.mp.get_length()))
+        n = self.mp.get_length(); live = n <= 0 and self.mp.get_state() in (vlc.State.Playing, vlc.State.Buffering, vlc.State.Opening)
+        self.live.setVisible(live); self.pos.setEnabled(not live)
+        st = self.mp.get_state(); self.buf.setText("Buffering …" if st in (vlc.State.Buffering, vlc.State.Opening) else "")
+        if not self.seeking and not live: self.pos.setValue(int(max(self.mp.get_position(), 0)*1000))
+        t = self.mp.get_time(); self.tl.setText(fmt(t)); self.tr.setText("LIVE" if live else fmt(n))
         if self.ab[1] is not None and t >= self.ab[1]: self.mp.set_time(self.ab[0])
         if self.isFullScreen():
             self.idle += 1
             if self.idle > 15: self.ctl.setVisible(False); self.video.setCursor(Qt.BlankCursor)
-        if self.mp.get_state() == vlc.State.Ended:
+        if self.mp.get_state() in (vlc.State.Ended, vlc.State.Error) and self.idx >= 0:
+            if self.mp.get_state() == vlc.State.Error and not is_url(self.playlist[self.idx]): self.say("Cannot play file")
             if self.repeat == 2: self.play_idx(self.idx)
             elif self.idx+1 < len(self.playlist) or self.shuffle: self.next()
             elif self.repeat == 1: self.play_idx(0)
