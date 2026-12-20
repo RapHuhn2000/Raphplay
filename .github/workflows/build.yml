@@ -19,6 +19,9 @@ jobs:
         run: sed -i 's/^VERSION = "0"/VERSION = "${{ github.run_number }}"/' player.py
       - name: Portable exe
         run: pyinstaller --noconsole --onefile --name Raphplay --icon icon.ico --add-data "icon.png;." --distpath dist-portable --workpath build-portable player.py
+      - name: Name portable build
+        shell: bash
+        run: mv dist-portable/Raphplay.exe dist-portable/Raphplay-Portable.exe
       - name: App folder for installer
         run: pyinstaller --noconsole --onedir --name Raphplay --icon icon.ico --add-data "icon.png;." --distpath dist-app --workpath build-app -y player.py
       - name: Installer
@@ -29,7 +32,7 @@ jobs:
         with:
           name: Raphplay-windows
           path: |
-            dist-portable/Raphplay.exe
+            dist-portable/Raphplay-Portable.exe
             dist-installer/Raphplay-Setup.exe
       - uses: softprops/action-gh-release@v2
         with:
@@ -37,6 +40,6 @@ jobs:
           name: Raphplay build ${{ github.run_number }}
           make_latest: true
           files: |
-            dist-portable/Raphplay.exe
+            dist-portable/Raphplay-Portable.exe
             dist-installer/Raphplay-Setup.exe
             THIRD_PARTY.txt

@@ -52,7 +52,7 @@ class Updater(QObject):
             req = urllib.request.Request(f"https://api.github.com/repos/{REPO}/releases/tags/latest", headers={"User-Agent": "Raphplay"})
             d = json.load(urllib.request.urlopen(req, timeout=10))
             build = int(re.search(r"(\d+)\s*$", d.get("name", "")).group(1))
-            want = "raphplay-setup.exe" if is_installed() else "raphplay.exe"
+            want = "raphplay-setup.exe" if is_installed() else "raphplay-portable.exe"
             asset = next(a for a in d["assets"] if a["name"].lower() == want)
             if build > int(VERSION): self.found.emit(build, d["name"], asset["browser_download_url"])
             else: self.none.emit("Raphplay is up to date.")

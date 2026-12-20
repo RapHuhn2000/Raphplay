@@ -8,6 +8,6 @@ M3U/PLS playlists (IPTV), 13 languages, custom window frame, subtitles (.srt/.vt
 Download from [Releases](../../releases/latest):
 
 - **Raphplay-Setup.exe** - installer (Start menu, optional desktop icon, optional file associations, uninstaller, 11 setup languages). Updates itself.
-- **Raphplay.exe** - portable, no installation needed.
+- **Raphplay-Portable.exe** - portable version, no installation needed (run it from anywhere, e.g. a USB stick).
 
 Run from source: `pip install -r requirements.txt` then `python player.py`.
