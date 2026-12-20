@@ -16,14 +16,16 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Set build number
         shell: bash
-        run: sed -i 's/^VERSION = "0"/VERSION = "${{ github.run_number }}"/' player.py
+        run: |
+          sed -i 's/^VERSION = "0"/VERSION = "${{ github.run_number }}"/' player.py
+          sed -i 's/BUILD/${{ github.run_number }}/g' version_info.txt
       - name: Portable exe
-        run: pyinstaller --noconsole --onefile --name Raphplay --icon icon.ico --add-data "icon.png;." --distpath dist-portable --workpath build-portable player.py
+        run: pyinstaller --noconsole --onefile --name Raphplay --icon icon.ico --version-file version_info.txt --add-data "icon.png;." --distpath dist-portable --workpath build-portable player.py
       - name: Name portable build
         shell: bash
         run: mv dist-portable/Raphplay.exe dist-portable/Raphplay-Portable.exe
       - name: App folder for installer
-        run: pyinstaller --noconsole --onedir --name Raphplay --icon icon.ico --add-data "icon.png;." --distpath dist-app --workpath build-app -y player.py
+        run: pyinstaller --noconsole --onedir --name Raphplay --icon icon.ico --version-file version_info.txt --add-data "icon.png;." --distpath dist-app --workpath build-app -y player.py
       - name: Installer
         run: |
           choco install innosetup -y --no-progress

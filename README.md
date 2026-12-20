@@ -11,3 +11,7 @@ Download from [Releases](../../releases/latest):
 - **Raphplay-Portable.exe** - portable version, no installation needed (run it from anywhere, e.g. a USB stick).
 
 Run from source: `pip install -r requirements.txt` then `python player.py`.
+
+---
+
+© 2026 RapHuhn2000. All rights reserved. Third-party components: see [THIRD_PARTY.txt](THIRD_PARTY.txt).

@@ -5,7 +5,13 @@
 AppId={{8D3F6A52-1B7E-4C90-A3D4-5E2F9B6C1A70}
 AppName=Raphplay
 AppVersion={#MyVersion}
-AppPublisher=Raphplay
+AppPublisher=RapHuhn2000
+AppCopyright=Copyright (C) 2026 RapHuhn2000
+VersionInfoCompany=RapHuhn2000
+VersionInfoCopyright=Copyright (C) 2026 RapHuhn2000
+VersionInfoDescription=Raphplay Setup
+VersionInfoVersion={#MyVersion}
+LicenseFile=LICENSE
 DefaultDirName={autopf}\Raphplay
 DefaultGroupName=Raphplay
 UninstallDisplayIcon={app}\Raphplay.exe

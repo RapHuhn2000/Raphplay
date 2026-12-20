@@ -1,4 +1,7 @@
-"""Raphplay - media player."""
+"""Raphplay - media player.
+
+Copyright (c) 2026 RapHuhn2000. All rights reserved.
+"""
 import i18n
 import sys, os, bisect, random, re, json, subprocess, tempfile, threading, urllib.parse, urllib.request
 from PySide6.QtCore import Qt, QTimer, QSettings, QEvent, QUrl, QObject, Signal, QByteArray, QPoint, QSize, QLocale, QVariantAnimation, QEasingCurve
@@ -362,7 +365,7 @@ class Player(QMainWindow):
         h = mb.addMenu(tr("Help"))
         self.act(h, "Check for Updates…", self.manual_update)
         au = self.act(h, "Check automatically at start", self.toggle_auto, None, True); au.setChecked(self.cfg.value("autoupdate", "true") == "true")
-        self.act(h, tr("About (build {v})").format(v=VERSION), lambda: QMessageBox.information(self, "Raphplay", f"Raphplay build {VERSION}"))
+        self.act(h, tr("About (build {v})").format(v=VERSION), lambda: QMessageBox.information(self, "Raphplay", f"Raphplay build {VERSION}\n\n\u00a9 2026 RapHuhn2000\nAll rights reserved."))
     # ---- subtitles
     def load_subs_for(self, p):
         self.subs = []; self.subDelay = 0; self.subLabel.hide()
