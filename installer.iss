@@ -94,6 +94,28 @@ Root: HKA; Subkey: "Software\Raphplay\Capabilities\FileAssociations"; ValueType:
 Root: HKA; Subkey: "Software\Classes\.m4v\OpenWithProgids"; ValueType: string; ValueName: "Raphplay.Media"; ValueData: ""; Flags: uninsdeletevalue; Tasks: assoc
 Root: HKA; Subkey: "Software\Raphplay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".ts"; ValueData: "Raphplay.Media"
 Root: HKA; Subkey: "Software\Classes\.ts\OpenWithProgids"; ValueType: string; ValueName: "Raphplay.Media"; ValueData: ""; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKA; Subkey: "Software\Raphplay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".mts"; ValueData: "Raphplay.Media"
+Root: HKA; Subkey: "Software\Classes\.mts\OpenWithProgids"; ValueType: string; ValueName: "Raphplay.Media"; ValueData: ""; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKA; Subkey: "Software\Raphplay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".m2ts"; ValueData: "Raphplay.Media"
+Root: HKA; Subkey: "Software\Classes\.m2ts\OpenWithProgids"; ValueType: string; ValueName: "Raphplay.Media"; ValueData: ""; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKA; Subkey: "Software\Raphplay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".mpg"; ValueData: "Raphplay.Media"
+Root: HKA; Subkey: "Software\Classes\.mpg\OpenWithProgids"; ValueType: string; ValueName: "Raphplay.Media"; ValueData: ""; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKA; Subkey: "Software\Raphplay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".mpeg"; ValueData: "Raphplay.Media"
+Root: HKA; Subkey: "Software\Classes\.mpeg\OpenWithProgids"; ValueType: string; ValueName: "Raphplay.Media"; ValueData: ""; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKA; Subkey: "Software\Raphplay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".3gp"; ValueData: "Raphplay.Media"
+Root: HKA; Subkey: "Software\Classes\.3gp\OpenWithProgids"; ValueType: string; ValueName: "Raphplay.Media"; ValueData: ""; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKA; Subkey: "Software\Raphplay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".ogv"; ValueData: "Raphplay.Media"
+Root: HKA; Subkey: "Software\Classes\.ogv\OpenWithProgids"; ValueType: string; ValueName: "Raphplay.Media"; ValueData: ""; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKA; Subkey: "Software\Raphplay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".vob"; ValueData: "Raphplay.Media"
+Root: HKA; Subkey: "Software\Classes\.vob\OpenWithProgids"; ValueType: string; ValueName: "Raphplay.Media"; ValueData: ""; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKA; Subkey: "Software\Raphplay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".divx"; ValueData: "Raphplay.Media"
+Root: HKA; Subkey: "Software\Classes\.divx\OpenWithProgids"; ValueType: string; ValueName: "Raphplay.Media"; ValueData: ""; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKA; Subkey: "Software\Raphplay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".asf"; ValueData: "Raphplay.Media"
+Root: HKA; Subkey: "Software\Classes\.asf\OpenWithProgids"; ValueType: string; ValueName: "Raphplay.Media"; ValueData: ""; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKA; Subkey: "Software\Raphplay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".rm"; ValueData: "Raphplay.Media"
+Root: HKA; Subkey: "Software\Classes\.rm\OpenWithProgids"; ValueType: string; ValueName: "Raphplay.Media"; ValueData: ""; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKA; Subkey: "Software\Raphplay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".rmvb"; ValueData: "Raphplay.Media"
+Root: HKA; Subkey: "Software\Classes\.rmvb\OpenWithProgids"; ValueType: string; ValueName: "Raphplay.Media"; ValueData: ""; Flags: uninsdeletevalue; Tasks: assoc
 Root: HKA; Subkey: "Software\Raphplay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".mp3"; ValueData: "Raphplay.Media"
 Root: HKA; Subkey: "Software\Classes\.mp3\OpenWithProgids"; ValueType: string; ValueName: "Raphplay.Media"; ValueData: ""; Flags: uninsdeletevalue; Tasks: assoc
 Root: HKA; Subkey: "Software\Raphplay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".flac"; ValueData: "Raphplay.Media"
@@ -102,12 +124,36 @@ Root: HKA; Subkey: "Software\Raphplay\Capabilities\FileAssociations"; ValueType:
 Root: HKA; Subkey: "Software\Classes\.wav\OpenWithProgids"; ValueType: string; ValueName: "Raphplay.Media"; ValueData: ""; Flags: uninsdeletevalue; Tasks: assoc
 Root: HKA; Subkey: "Software\Raphplay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".ogg"; ValueData: "Raphplay.Media"
 Root: HKA; Subkey: "Software\Classes\.ogg\OpenWithProgids"; ValueType: string; ValueName: "Raphplay.Media"; ValueData: ""; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKA; Subkey: "Software\Raphplay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".oga"; ValueData: "Raphplay.Media"
+Root: HKA; Subkey: "Software\Classes\.oga\OpenWithProgids"; ValueType: string; ValueName: "Raphplay.Media"; ValueData: ""; Flags: uninsdeletevalue; Tasks: assoc
 Root: HKA; Subkey: "Software\Raphplay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".m4a"; ValueData: "Raphplay.Media"
 Root: HKA; Subkey: "Software\Classes\.m4a\OpenWithProgids"; ValueType: string; ValueName: "Raphplay.Media"; ValueData: ""; Flags: uninsdeletevalue; Tasks: assoc
 Root: HKA; Subkey: "Software\Raphplay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".aac"; ValueData: "Raphplay.Media"
 Root: HKA; Subkey: "Software\Classes\.aac\OpenWithProgids"; ValueType: string; ValueName: "Raphplay.Media"; ValueData: ""; Flags: uninsdeletevalue; Tasks: assoc
 Root: HKA; Subkey: "Software\Raphplay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".opus"; ValueData: "Raphplay.Media"
 Root: HKA; Subkey: "Software\Classes\.opus\OpenWithProgids"; ValueType: string; ValueName: "Raphplay.Media"; ValueData: ""; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKA; Subkey: "Software\Raphplay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".wma"; ValueData: "Raphplay.Media"
+Root: HKA; Subkey: "Software\Classes\.wma\OpenWithProgids"; ValueType: string; ValueName: "Raphplay.Media"; ValueData: ""; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKA; Subkey: "Software\Raphplay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".aiff"; ValueData: "Raphplay.Media"
+Root: HKA; Subkey: "Software\Classes\.aiff\OpenWithProgids"; ValueType: string; ValueName: "Raphplay.Media"; ValueData: ""; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKA; Subkey: "Software\Raphplay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".aif"; ValueData: "Raphplay.Media"
+Root: HKA; Subkey: "Software\Classes\.aif\OpenWithProgids"; ValueType: string; ValueName: "Raphplay.Media"; ValueData: ""; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKA; Subkey: "Software\Raphplay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".ape"; ValueData: "Raphplay.Media"
+Root: HKA; Subkey: "Software\Classes\.ape\OpenWithProgids"; ValueType: string; ValueName: "Raphplay.Media"; ValueData: ""; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKA; Subkey: "Software\Raphplay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".mka"; ValueData: "Raphplay.Media"
+Root: HKA; Subkey: "Software\Classes\.mka\OpenWithProgids"; ValueType: string; ValueName: "Raphplay.Media"; ValueData: ""; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKA; Subkey: "Software\Raphplay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".amr"; ValueData: "Raphplay.Media"
+Root: HKA; Subkey: "Software\Classes\.amr\OpenWithProgids"; ValueType: string; ValueName: "Raphplay.Media"; ValueData: ""; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKA; Subkey: "Software\Raphplay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".mid"; ValueData: "Raphplay.Media"
+Root: HKA; Subkey: "Software\Classes\.mid\OpenWithProgids"; ValueType: string; ValueName: "Raphplay.Media"; ValueData: ""; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKA; Subkey: "Software\Raphplay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".midi"; ValueData: "Raphplay.Media"
+Root: HKA; Subkey: "Software\Classes\.midi\OpenWithProgids"; ValueType: string; ValueName: "Raphplay.Media"; ValueData: ""; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKA; Subkey: "Software\Raphplay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".m3u"; ValueData: "Raphplay.Media"
+Root: HKA; Subkey: "Software\Classes\.m3u\OpenWithProgids"; ValueType: string; ValueName: "Raphplay.Media"; ValueData: ""; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKA; Subkey: "Software\Raphplay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".m3u8"; ValueData: "Raphplay.Media"
+Root: HKA; Subkey: "Software\Classes\.m3u8\OpenWithProgids"; ValueType: string; ValueName: "Raphplay.Media"; ValueData: ""; Flags: uninsdeletevalue; Tasks: assoc
+Root: HKA; Subkey: "Software\Raphplay\Capabilities\FileAssociations"; ValueType: string; ValueName: ".pls"; ValueData: "Raphplay.Media"
+Root: HKA; Subkey: "Software\Classes\.pls\OpenWithProgids"; ValueType: string; ValueName: "Raphplay.Media"; ValueData: ""; Flags: uninsdeletevalue; Tasks: assoc
 
 [Run]
 Filename: "{app}\Raphplay.exe"; Description: "{cm:LaunchProgram,Raphplay}"; Flags: nowait postinstall skipifsilent

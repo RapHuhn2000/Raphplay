@@ -309,7 +309,7 @@ def register_defaults():
     setv(r"Software\Classes\Raphplay.Media\shell\open\command", "", exe + ' "%1"')
     setv(r"Software\Raphplay\Capabilities", "ApplicationName", "Raphplay")
     setv(r"Software\Raphplay\Capabilities", "ApplicationDescription", "Raphplay media player")
-    for e in EXTS:
+    for e in EXTS + PLS:
         setv(r"Software\Raphplay\Capabilities\FileAssociations", e, "Raphplay.Media")
         setv(r"Software\Classes\\" + e + r"\OpenWithProgids", "Raphplay.Media", "")
     setv(r"Software\RegisteredApplications", "Raphplay", r"Software\Raphplay\Capabilities")
@@ -317,7 +317,7 @@ def register_defaults():
 
 PLS = (".m3u", ".m3u8", ".pls")
 STREAMS = ("http://", "https://", "rtsp://", "rtmp://", "rtp://", "udp://", "mms://", "srt://", "ftp://")
-EXTS = (".mp4",".mkv",".avi",".mov",".webm",".wmv",".flv",".m4v",".ts",".mp3",".flac",".wav",".ogg",".m4a",".aac",".opus")
+EXTS = (".mp4",".mkv",".avi",".mov",".webm",".wmv",".flv",".m4v",".ts",".mts",".m2ts",".mpg",".mpeg",".3gp",".ogv",".vob",".divx",".asf",".rm",".rmvb",".mp3",".flac",".wav",".ogg",".oga",".m4a",".aac",".opus",".wma",".aiff",".aif",".ape",".mka",".amr",".mid",".midi")
 
 def is_url(p): return p.lower().startswith(STREAMS)
 def norm(p):
@@ -483,7 +483,7 @@ class Player(QMainWindow):
         self.act(v, "Playlist", lambda: self.dock.setVisible(not self.dock.isVisible()), "Ctrl+L")
         self.act(v, "Library", lambda: self.libDock.setVisible(not self.libDock.isVisible()), "Ctrl+B")
         t = mb.addMenu(tr("Tools")); self.act(t, "Settings…", self.settings, "Ctrl+,")
-        if sys.platform == "win32": self.act(t, "Use Raphplay for video files…", self.make_default)
+        if sys.platform == "win32": self.act(t, "Set Raphplay as default app…", self.make_default)
         h = mb.addMenu(tr("Help"))
         self.act(h, "Check for Updates…", self.manual_update)
         au = self.act(h, "Check automatically at start", self.toggle_auto, None, True); au.setChecked(self.cfg.value("autoupdate", "true") == "true")
@@ -550,7 +550,7 @@ class Player(QMainWindow):
         mk = QCheckBox(tr("Global media keys")); mk.setChecked(self.cfg.value("mediakeys", "true") == "true")
         f.addRow(tr("Language"), lg); f.addRow(tr("Appearance"), md); f.addRow(tr("Accent colour"), th); f.addRow(au); f.addRow(rs)
         if sys.platform == "win32":
-            f.addRow(mk); db = QPushButton(tr("Use Raphplay for video files…")); db.clicked.connect(self.make_default); f.addRow(db)
+            f.addRow(mk); db = QPushButton(tr("Set Raphplay as default app…")); db.setToolTip(tr("Registers Raphplay for all video and music files and opens the Windows page where you confirm it with one click.")); db.clicked.connect(self.make_default); f.addRow(db)
         bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel); bb.accepted.connect(d.accept); bb.rejected.connect(d.reject); f.addRow(bb)
         if d.exec():
             self.cfg.setValue("theme", th.currentText()); self.cfg.setValue("mode", md.currentData()); self.cfg.setValue("mediakeys", "true" if mk.isChecked() else "false"); self.media_keys(); self.cfg.setValue("autoupdate", "true" if au.isChecked() else "false"); self.cfg.setValue("resume", "true" if rs.isChecked() else "false")
@@ -565,6 +565,7 @@ class Player(QMainWindow):
         if len(self.playlist) > start: self.play_idx(start)
         self.showNormal() if self.isMinimized() else None; self.raise_(); self.activateWindow()
     def make_default(self):
+        if QMessageBox.question(self, tr("Set Raphplay as default app…"), tr("Raphplay will be registered for all video, music and playlist files. Windows then opens its settings page: click \"Set default\" there and every media file opens with Raphplay.") + "\n\n" + tr("Continue?")) != QMessageBox.Yes: return
         try: register_defaults(); self.say("Registered - choose Raphplay in the Windows window")
         except Exception as e: self.say(f"Failed: {e}")
     # ---- mini player
