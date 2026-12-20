@@ -11,23 +11,23 @@
 <meta property="og:url" content="https://raphuhn2000.github.io/Raphplay/">
 <meta property="og:image" content="https://raphuhn2000.github.io/Raphplay/img/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0d0c14">
+<meta name="theme-color" content="#101014">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <style>
-:root{--bg:#0d0c14;--bg2:#14121f;--card:rgba(255,255,255,.045);--line:rgba(255,255,255,.1);--txt:#ececf4;--mut:#a29fbd;--a:#7c5cff;--b:#c084fc;--c:#ec4899;--grad:linear-gradient(135deg,#7c5cff,#c084fc 55%,#ec4899)}
+:root{--bg:#24242c;--bg2:#1b1b22;--card:#1b1b22;--line:#3a3a46;--txt:#e8e8ee;--mut:#8c88a8;--a:#7c5cff;--b:#c084fc;--c:#ec4899;--grad:linear-gradient(135deg,#7c5cff,#c084fc 55%,#ec4899)}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--txt);font:16px/1.6 "Segoe UI",Inter,system-ui,-apple-system,Roboto,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
 html[data-l="de"] [lang="en"],html[data-l="en"] [lang="de"]{display:none!important}
 a{color:inherit;text-decoration:none}
 .wrap{width:min(1120px,92vw);margin:0 auto}
-.aurora{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg)}
-.aurora i{position:absolute;width:55vmax;height:55vmax;border-radius:50%;filter:blur(90px);opacity:.38;animation:float 22s ease-in-out infinite}
+.aurora{position:fixed;inset:0;z-index:-1;overflow:hidden;background:#15151a}
+.aurora i{position:absolute;width:55vmax;height:55vmax;border-radius:50%;filter:blur(90px);opacity:.30;animation:float 22s ease-in-out infinite}
 .aurora i:nth-child(1){background:#7c5cff;left:-15vmax;top:-20vmax}
 .aurora i:nth-child(2){background:#ec4899;right:-18vmax;top:10vmax;animation-delay:-7s;animation-duration:27s}
 .aurora i:nth-child(3){background:#3b82f6;left:20vmax;bottom:-30vmax;animation-delay:-13s;opacity:.25}
 @keyframes float{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(6vmax,4vmax) scale(1.1)}66%{transform:translate(-4vmax,7vmax) scale(.95)}}
-nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(16px);background:rgba(13,12,20,.62);border-bottom:1px solid var(--line)}
+nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(16px);background:rgba(16,16,20,.88);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;align-items:center;gap:22px;height:64px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:.3px}
 .brand img{width:30px;height:30px}
@@ -38,7 +38,7 @@ nav .links a:hover{color:#fff}
 html[data-l="de"] .lang [data-set="de"],html[data-l="en"] .lang [data-set="en"]{background:var(--grad);color:#fff}
 @media(max-width:760px){nav .links{display:none}nav .lang{margin-left:auto}}
 .hero{padding:84px 0 40px;text-align:center}
-.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--mut);font-size:14px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:#2c2c36;color:var(--mut);font-size:14px}
 .pill b{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 10px #34d399}
 h1{font-size:clamp(44px,8vw,92px);line-height:1.02;letter-spacing:-.03em;margin:22px 0 18px;font-weight:800}
 h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -48,10 +48,10 @@ h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;back
 .btn svg{width:20px;height:20px;fill:currentColor}
 .btn.primary{background:var(--grad);border-color:transparent;box-shadow:0 10px 40px -10px rgba(124,92,255,.8)}
 .btn.primary:hover{transform:translateY(-3px);box-shadow:0 16px 50px -8px rgba(236,72,153,.7)}
-.btn.ghost{background:var(--card)}.btn.ghost:hover{background:rgba(255,255,255,.1);transform:translateY(-3px)}
+.btn.ghost{background:#2c2c36}.btn.ghost:hover{background:rgba(255,255,255,.1);transform:translateY(-3px)}
 .meta{color:var(--mut);font-size:14px}
 .shot{position:relative;margin:56px auto 0;max-width:980px;perspective:1400px}
-.shot img{width:100%;display:block;border-radius:16px;border:1px solid var(--line);box-shadow:0 40px 120px -20px rgba(124,92,255,.55),0 10px 40px rgba(0,0,0,.5);transition:transform .25s ease-out}
+.shot img{width:100%;display:block}.shot>.win{transition:transform .25s ease-out}
 .shot::before{content:"";position:absolute;inset:8% 6% -6%;background:var(--grad);filter:blur(70px);opacity:.35;z-index:-1;border-radius:40px}
 section{padding:90px 0}
 .eyebrow{color:var(--b);font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:13px}
@@ -59,7 +59,7 @@ h2{font-size:clamp(30px,4.6vw,48px);line-height:1.1;letter-spacing:-.02em;margin
 .sub{color:var(--mut);max-width:640px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:44px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px;transition:transform .25s,border-color .25s,background .25s}
-.card:hover{transform:translateY(-5px);border-color:rgba(192,132,252,.5);background:rgba(255,255,255,.07)}
+.card:hover{transform:translateY(-6px);border-color:#7c5cff;background:#22222b;box-shadow:0 18px 40px -18px rgba(124,92,255,.7)}.card:hover .ic{transform:rotate(-8deg) scale(1.1)}.ic{transition:transform .3s cubic-bezier(.3,1.6,.5,1)}
 .ic{width:46px;height:46px;border-radius:14px;background:var(--grad);display:grid;place-items:center;margin-bottom:16px;box-shadow:0 8px 24px -8px rgba(124,92,255,.9)}
 .ic svg{width:24px;height:24px;fill:#fff}
 .card h3{font-size:19px;margin-bottom:6px}.card p{color:var(--mut);font-size:15px}
@@ -70,7 +70,7 @@ h2{font-size:clamp(30px,4.6vw,48px);line-height:1.1;letter-spacing:-.02em;margin
 .lb{position:fixed;inset:0;background:rgba(5,4,10,.92);display:none;place-items:center;z-index:50;cursor:zoom-out;padding:3vw}
 .lb.on{display:grid}.lb img{max-width:100%;max-height:100%;border-radius:12px}
 .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
-.chip{padding:9px 18px;border:1px solid var(--line);background:var(--card);border-radius:999px;font-size:15px}
+.chip{padding:9px 18px;border:1px solid var(--line);background:#2c2c36;border-radius:999px;font-size:15px;transition:.25s}.chip:hover{background:var(--grad);border-color:transparent;transform:translateY(-3px) scale(1.06)}
 .dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-top:40px}
 .dl .card{padding:32px}.dl .btn{margin-top:20px}
 .dl small{display:block;color:var(--mut);margin-top:12px;font-size:13px}
@@ -83,10 +83,31 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:16px 30px;align-items:center;justif
 footer a:hover{color:#fff}
 .reveal{opacity:0;transform:translateY(28px);transition:opacity .8s,transform .8s}.reveal.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+
+h1 em{background-size:220% 100%;animation:shine 6s linear infinite}
+@keyframes shine{to{background-position:220% 0}}
+.btn.primary{background-size:200% 100%;position:relative;overflow:hidden}
+.btn.primary::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg);animation:sweep 3.6s ease-in-out infinite}
+@keyframes sweep{0%,60%{left:-60%}100%{left:130%}}
+.shot{animation:bob 7s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.eq{display:inline-flex;gap:3px;align-items:flex-end;height:18px;margin-right:6px}
+.eq i{width:3px;background:var(--grad);border-radius:2px;animation:eq 1s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.6s}.eq i:nth-child(4){animation-delay:-.15s}
+@keyframes eq{0%,100%{height:4px}50%{height:18px}}
+.brand img{transition:transform .5s}.brand:hover img{transform:rotate(360deg)}
+nav .links a{position:relative}nav .links a::after{content:"";position:absolute;left:0;bottom:-6px;height:2px;width:0;background:var(--grad);transition:width .3s}nav .links a:hover::after{width:100%}
+.prog{position:fixed;top:0;left:0;height:3px;width:0;background:var(--grad);z-index:60}
+.shot img{border-radius:12px}
+.win{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);box-shadow:0 40px 120px -20px rgba(124,92,255,.55),0 10px 40px rgba(0,0,0,.5)}
+.win .bar{height:34px;background:#101014;display:flex;align-items:center;padding:0 14px;gap:7px;font-size:12px;color:var(--mut)}
+.win .bar i{width:11px;height:11px;border-radius:50%;background:#3a3a46}.win .bar i:last-of-type{background:#e5484d}
+.win .bar span{margin-left:auto;margin-right:auto;transform:translateX(-24px)}
+.win img{border:0!important;border-radius:0!important;box-shadow:none!important}
 </style>
 </head>
 <body>
-<div class="aurora"><i></i><i></i><i></i></div>
+<div class="prog" id="prog"></div><div class="aurora"><i></i><i></i><i></i></div>
 
 <nav><div class="wrap">
   <a class="brand" href="#top"><img src="logo.svg" alt="">Raphplay</a>
@@ -100,7 +121,7 @@ footer a:hover{color:#fff}
 </div></nav>
 
 <header class="hero wrap" id="top">
-  <span class="pill"><b></b><span lang="de">Aktuelle Version: <span class="build">…</span></span><span lang="en">Latest build: <span class="build">…</span></span></span>
+  <span class="pill"><span class="eq"><i></i><i></i><i></i><i></i></span><span lang="de">Aktuelle Version: <span class="build">…</span></span><span lang="en">Latest build: <span class="build">…</span></span></span>
   <h1>Raph<em>play</em></h1>
   <p class="lead">
     <span lang="de">Der schöne Mediaplayer für Windows. Dateien, Netzlaufwerke, Livestreams und YouTube – in einem eleganten Player mit Cover-Ansicht, Themes und 13 Sprachen.</span>
@@ -114,7 +135,7 @@ footer a:hover{color:#fff}
       <span lang="de">Portable Version</span><span lang="en">Portable version</span></a>
   </div>
   <p class="meta">Windows 10 / 11 · 64-bit</p>
-  <div class="shot" id="tilt"><img src="img/cover.webp" alt="Raphplay" width="1500" height="889"></div>
+  <div class="shot" id="tilt"><div class="win"><div class="bar"><i></i><i></i><i></i><span>Raphplay</span></div><img src="img/cover.webp" alt="Raphplay" width="1500" height="889"></div></div>
 </header>
 
 <section id="features"><div class="wrap">
@@ -222,7 +243,7 @@ footer a:hover{color:#fff}
   document.querySelectorAll(".lang button").forEach(function(b){b.onclick=function(){setL(b.dataset.set)}});
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.12});
   document.querySelectorAll(".reveal").forEach(function(el,i){el.style.transitionDelay=(i%3)*80+"ms";io.observe(el)});
-  var t=document.getElementById("tilt"),im=t.firstElementChild;
+  var t=document.getElementById("tilt"),im=t.firstElementChild;var pr=document.getElementById("prog");addEventListener("scroll",function(){pr.style.width=(scrollY/(document.body.scrollHeight-innerHeight)*100)+"%"});
   t.addEventListener("mousemove",function(e){var r=t.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;im.style.transform="rotateY("+x*6+"deg) rotateX("+-y*6+"deg)"});
   t.addEventListener("mouseleave",function(){im.style.transform=""});
   var lb=document.getElementById("lb"),li=lb.firstElementChild;
