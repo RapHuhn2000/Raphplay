@@ -6,7 +6,7 @@ import i18n, cast
 import time
 import sys, os, bisect, random, re, json, subprocess, tempfile, threading, urllib.parse, urllib.request
 from PySide6.QtCore import Qt, QTimer, QSettings, QEvent, QUrl, QObject, Signal, QByteArray, QPoint, QSize, QLocale, QVariantAnimation, QEasingCurve, QPropertyAnimation, QAbstractNativeEventFilter
-from PySide6.QtGui import QAction, QActionGroup, QKeySequence, QIcon, QPixmap, QPainter, QImage, QRadialGradient, QColor, QBrush, QPainterPath
+from PySide6.QtGui import QCursor, QAction, QActionGroup, QKeySequence, QIcon, QPixmap, QPainter, QImage, QRadialGradient, QColor, QBrush, QPainterPath
 from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput, QVideoSink, QMediaMetaData
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtCore import QStandardPaths
@@ -545,15 +545,16 @@ class Player(QMainWindow):
         lg = QComboBox(); [lg.addItem(n, c) for c, n in i18n.LANGS]; lg.setCurrentIndex(lg.findData(LANG))
         th = QComboBox(); th.addItems(list(THEMES)); th.setCurrentText(self.cfg.value("theme", "Violet"))
         au = QCheckBox(tr("Check for updates at start")); au.setChecked(self.cfg.value("autoupdate", "true") == "true")
+        sm = QComboBox(); sm.addItem(tr("Window"), "window"); sm.addItem(tr("Fullscreen"), "full"); sm.setCurrentIndex(max(0, sm.findData(self.cfg.value("startmode", "window"))))
         rs = QCheckBox(tr("Resume where I stopped")); rs.setChecked(self.cfg.value("resume", "true") == "true")
         md = QComboBox(); [md.addItem(tr(n), n) for n in ("Dark", "AMOLED black", "Light")]; md.setCurrentIndex(max(0, md.findData(self.cfg.value("mode", "Dark"))))
         mk = QCheckBox(tr("Global media keys")); mk.setChecked(self.cfg.value("mediakeys", "true") == "true")
-        f.addRow(tr("Language"), lg); f.addRow(tr("Appearance"), md); f.addRow(tr("Accent colour"), th); f.addRow(au); f.addRow(rs)
+        f.addRow(tr("Language"), lg); f.addRow(tr("Appearance"), md); f.addRow(tr("Accent colour"), th); f.addRow(tr("Open as"), sm); f.addRow(au); f.addRow(rs)
         if sys.platform == "win32":
             f.addRow(mk); db = QPushButton(tr("Set Raphplay as default app…")); db.setToolTip(tr("Registers Raphplay for all video and music files and opens the Windows page where you confirm it with one click.")); db.clicked.connect(self.make_default); f.addRow(db)
         bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel); bb.accepted.connect(d.accept); bb.rejected.connect(d.reject); f.addRow(bb)
         if d.exec():
-            self.cfg.setValue("theme", th.currentText()); self.cfg.setValue("mode", md.currentData()); self.cfg.setValue("mediakeys", "true" if mk.isChecked() else "false"); self.media_keys(); self.cfg.setValue("autoupdate", "true" if au.isChecked() else "false"); self.cfg.setValue("resume", "true" if rs.isChecked() else "false")
+            self.cfg.setValue("theme", th.currentText()); self.cfg.setValue("mode", md.currentData()); self.cfg.setValue("mediakeys", "true" if mk.isChecked() else "false"); self.media_keys(); self.cfg.setValue("autoupdate", "true" if au.isChecked() else "false"); self.cfg.setValue("resume", "true" if rs.isChecked() else "false"); self.cfg.setValue("startmode", sm.currentData())
             LANG = lg.currentData(); self.cfg.setValue("lang", LANG); self.apply_theme(); self.retranslate()
     def media_keys(self):
         if sys.platform != "win32": return
@@ -839,6 +840,10 @@ class Player(QMainWindow):
         if getattr(self, "_wl", 0) != key: self._wl = key; self.welcome.set_playing(want, self.cover)
         self.show_sub(t)
         if self.ab[1] is not None and t >= self.ab[1]: self.mp.setPosition(self.ab[0])
+        cp = QCursor.pos()
+        if cp != getattr(self, "_cp", None):
+            self._cp = cp
+            if self.isActiveWindow() and self.frameGeometry().contains(cp): self.idle = 0; self.ctl_show(True); self.video.unsetCursor()
         self.idle += 1
         if vis and pl and self.idle > 15 and not self.ctl.underMouse() and not self.seeking and QApplication.activePopupWidget() is None:
             self.ctl_show(False); self.video.setCursor(Qt.BlankCursor)
@@ -882,7 +887,11 @@ if __name__ == "__main__":
     sock = QLocalSocket(); sock.connectToServer("raphplay-instance")
     if sock.waitForConnected(300):   # already running: hand the files over and quit
         sock.write(("\n".join(paths) + "\n").encode("utf-8")); sock.flush(); sock.waitForBytesWritten(1000); sys.exit(0)
-    w = Player(); w.setWindowOpacity(0.0); w.show()
+    w = Player(); w.setWindowOpacity(0.0)
+    scr = app.primaryScreen(); g = scr.availableGeometry()
+    w.setScreen(scr); w.move(g.center() - w.rect().center())          # always open on the main display
+    w.show()
+    if w.cfg.value("startmode", "window") == "full": QTimer.singleShot(0, lambda: (w.setScreen(scr), w.fullscreen()))
     fade = QPropertyAnimation(w, b"windowOpacity", w); fade.setDuration(300); fade.setStartValue(0.0); fade.setEndValue(1.0); fade.start()
     QLocalServer.removeServer("raphplay-instance"); srv = QLocalServer(); srv.listen("raphplay-instance")
     def on_conn():
