@@ -60,7 +60,7 @@ h1{font-family:var(--serif);font-size:clamp(2.6rem,8vw,5rem);line-height:1.05;fo
 .tag{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid var(--card-border);border-radius:999px;background:var(--card);color:var(--muted);font-size:.85rem}
 .eq{display:inline-flex;gap:3px;align-items:flex-end;height:14px}.eq i{width:3px;background:var(--grad);border-radius:2px;animation:eq 1s ease-in-out infinite}.eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.6s}.eq i:nth-child(4){animation-delay:-.15s}
 @keyframes eq{0%,100%{height:3px}50%{height:14px}}
-.shot{max-width:900px;margin:44px auto 0;animation:bob 7s ease-in-out infinite;perspective:1400px}
+.shot{max-width:900px;margin:44px auto 0;animation:bob 7s ease-in-out infinite}
 @keyframes bob{50%{transform:translateY(-8px)}}
 .win{border-radius:16px;overflow:hidden;border:1px solid var(--card-border);box-shadow:0 40px 90px -30px rgba(0,0,0,.7),0 0 80px -30px var(--accent);transition:transform .25s ease-out}
 .win .bar{height:34px;background:rgba(0,0,0,.35);display:flex;align-items:center;padding:0 14px;gap:7px;font-size:12px;color:var(--muted)}
@@ -218,9 +218,6 @@ footer .fl{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin-to
   var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.1});
   document.querySelectorAll(".reveal").forEach(function(el,i){el.style.transitionDelay=(i%3)*90+"ms";io.observe(el)});
   document.querySelectorAll(".card").forEach(function(c){c.addEventListener("mousemove",function(e){var r=c.getBoundingClientRect();c.style.setProperty("--mx",(e.clientX-r.left)+"px");c.style.setProperty("--my",(e.clientY-r.top)+"px")})});
-  var t=document.getElementById("tilt"),w=t.querySelector(".win");
-  t.addEventListener("mousemove",function(e){var r=t.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;w.style.transform="rotateY("+x*6+"deg) rotateX("+-y*6+"deg)"});
-  t.addEventListener("mouseleave",function(){w.style.transform=""});
   var pr=document.getElementById("prog");addEventListener("scroll",function(){pr.style.width=(scrollY/Math.max(1,document.body.scrollHeight-innerHeight)*100)+"%"});
   var lbx=document.getElementById("lb"),li=lbx.firstElementChild;
   document.querySelectorAll(".gal figure").forEach(function(f){f.onclick=function(){li.src=f.querySelector("img").src;lbx.classList.add("on")}});
