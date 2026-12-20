@@ -7,3 +7,6 @@ Raphplay uses the following open-source components:
 These libraries are included unmodified and dynamically linked. You may replace them
 with your own builds as permitted by the LGPL. Their full license texts are available
 at the addresses above.
+
+- yt-dlp - The Unlicense (public domain) - https://github.com/yt-dlp/yt-dlp
+  Not bundled: downloaded on first use from the official yt-dlp releases to play YouTube and other web videos.
