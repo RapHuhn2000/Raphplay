@@ -128,7 +128,6 @@ _ROWS.update({
  "Light": ("Hell","Clair","Claro","Chiaro","Claro","Licht","Jasny","Светлая","Açık","ライト","浅色","밝게"),
 })
 _ROWS.update({
- "Open YouTube / Web Video…": ("YouTube / Web-Video öffnen…","Ouvrir YouTube / vidéo web…","Abrir YouTube / vídeo web…","Apri YouTube / video web…","Abrir YouTube / vídeo da web…","YouTube / webvideo openen…","Otwórz YouTube / wideo z sieci…","Открыть YouTube / веб-видео…","YouTube / web videosu aç…","YouTube / ウェブ動画を開く…","打开 YouTube / 网络视频…","YouTube / 웹 동영상 열기…"),
  "Paste URL": ("Link einfügen","Coller l'URL","Pegar URL","Incolla URL","Colar URL","URL plakken","Wklej adres URL","Вставить ссылку","URL yapıştır","URLを貼り付け","粘贴网址","URL 붙여넣기"),
  "Loading video …": ("Video wird geladen …","Chargement de la vidéo …","Cargando vídeo …","Caricamento video …","Carregando vídeo …","Video laden …","Ładowanie wideo …","Загрузка видео …","Video yükleniyor …","動画を読み込み中 …","正在加载视频 …","동영상 불러오는 중 …"),
  "Downloading video engine …": ("Video-Modul wird geladen …","Téléchargement du module vidéo …","Descargando motor de vídeo …","Download del motore video …","Baixando o mecanismo de vídeo …","Video-engine downloaden …","Pobieranie silnika wideo …","Загрузка видеомодуля …","Video motoru indiriliyor …","動画エンジンをダウンロード中 …","正在下载视频组件 …","동영상 엔진 다운로드 중 …"),
