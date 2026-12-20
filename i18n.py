@@ -100,5 +100,12 @@ _ROWS = {
  "{n} is available (you have build {v}).": ("{n} ist verfügbar (du hast Build {v}).","{n} est disponible (vous avez le build {v}).","{n} está disponible (tienes la build {v}).","{n} è disponibile (hai la build {v}).","{n} está disponível (você tem a build {v}).","{n} is beschikbaar (je hebt build {v}).","{n} jest dostępny (masz build {v}).","Доступна {n} (у вас сборка {v}).","{n} mevcut (sizde yapı {v} var).","{n} が利用可能です (現在のビルド: {v})。","{n} 可用 (当前版本 {v})。","{n} 사용 가능 (현재 빌드 {v})."),
  "Install now? Raphplay restarts afterwards.": ("Jetzt installieren? Raphplay startet danach neu.","Installer maintenant ? Raphplay redémarrera ensuite.","¿Instalar ahora? Raphplay se reiniciará después.","Installare ora? Raphplay si riavvierà.","Instalar agora? O Raphplay será reiniciado.","Nu installeren? Raphplay start daarna opnieuw.","Zainstalować teraz? Raphplay uruchomi się ponownie.","Установить сейчас? Raphplay перезапустится.","Şimdi yüklensin mi? Raphplay yeniden başlayacak.","今すぐインストールしますか？ 完了後に再起動します。","立即安装？Raphplay 将随后重启。","지금 설치할까요? 이후 Raphplay가 다시 시작됩니다."),
 }
+_ROWS.update({
+ "Drop a file here, or start with:": ("Datei hierher ziehen oder starten mit:","Déposez un fichier ici, ou commencez avec :","Suelta un archivo aquí o empieza con:","Trascina un file qui, oppure inizia con:","Solte um arquivo aqui ou comece com:","Sleep een bestand hierheen of begin met:","Upuść plik tutaj lub zacznij od:","Перетащите файл сюда или начните с:","Dosyayı buraya sürükleyin veya şunlarla başlayın:","ここにファイルをドロップ、または次から開始:","将文件拖到此处，或从以下开始：","여기에 파일을 끌어다 놓거나 다음으로 시작:"),
+ "Open File": ("Datei öffnen","Ouvrir un fichier","Abrir archivo","Apri file","Abrir arquivo","Bestand openen","Otwórz plik","Открыть файл","Dosya aç","ファイルを開く","打开文件","파일 열기"),
+ "Open Folder": ("Ordner öffnen","Ouvrir un dossier","Abrir carpeta","Apri cartella","Abrir pasta","Map openen","Otwórz folder","Открыть папку","Klasör aç","フォルダーを開く","打开文件夹","폴더 열기"),
+ "Stream / URL": ("Stream / URL","Flux / URL","Transmisión / URL","Stream / URL","Transmissão / URL","Stream / URL","Strumień / URL","Поток / URL","Akış / URL","ストリーム / URL","流 / 网址","스트림 / URL"),
+ "Network share": ("Netzlaufwerk","Partage réseau","Recurso de red","Condivisione di rete","Compartilhamento de rede","Netwerkshare","Udział sieciowy","Сетевая папка","Ağ paylaşımı","ネットワーク共有","网络共享","네트워크 공유"),
+})
 TR = {c: {k: v[i] for k, v in _ROWS.items()} for i, c in enumerate(ORDER)}
 TR["en"] = {}

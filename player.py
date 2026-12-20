@@ -5,12 +5,12 @@ Copyright (c) 2026 RapHuhn2000. All rights reserved.
 import i18n
 import sys, os, bisect, random, re, json, subprocess, tempfile, threading, urllib.parse, urllib.request
 from PySide6.QtCore import Qt, QTimer, QSettings, QEvent, QUrl, QObject, Signal, QByteArray, QPoint, QSize, QLocale, QVariantAnimation, QEasingCurve
-from PySide6.QtGui import QAction, QActionGroup, QKeySequence, QIcon, QPixmap, QPainter, QImage
+from PySide6.QtGui import QAction, QActionGroup, QKeySequence, QIcon, QPixmap, QPainter, QImage, QRadialGradient, QColor, QBrush
 from PySide6.QtMultimedia import QMediaPlayer, QAudioOutput, QVideoSink
 from PySide6.QtSvg import QSvgRenderer
 from PySide6.QtMultimediaWidgets import QVideoWidget
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QPushButton,
-    QSlider, QLabel, QFileDialog, QStyle, QDockWidget, QListWidget, QInputDialog, QMenu, QMessageBox, QLineEdit, QDialog, QCheckBox, QComboBox, QFormLayout, QDialogButtonBox, QMenuBar, QSizePolicy)
+    QSlider, QLabel, QFileDialog, QStyle, QDockWidget, QListWidget, QInputDialog, QMenu, QMessageBox, QLineEdit, QDialog, QCheckBox, QComboBox, QFormLayout, QDialogButtonBox, QMenuBar, QSizePolicy, QStackedLayout)
 
 QSS = """
 QMainWindow,QWidget{background:#24242c;color:#e8e8ee;font-family:'Segoe UI';font-size:13px;}
@@ -20,11 +20,13 @@ QMenu::item:selected{background:#33333d} QMenu::separator{height:1px;background:
 QPushButton{background:transparent;border:none;min-width:36px;max-width:36px;min-height:36px;max-height:36px;padding:0;border-radius:18px}
 QPushButton:hover{background:#33333d} QPushButton:pressed{background:#3f3f4b} QPushButton:checked{background:#4d7c5cff}
 QPushButton[pill="true"]{min-width:0px;max-width:400px;min-height:30px;max-height:30px;padding:0 14px;border-radius:15px;background:#2c2c36;font-weight:600}
+QPushButton[pill="true"][big="true"]{min-height:44px;max-height:44px;border-radius:22px;padding:0 22px;background:rgba(255,255,255,0.09);border:1px solid rgba(255,255,255,0.14);font-size:14px}
+QPushButton[pill="true"][big="true"]:hover{background:rgba(255,255,255,0.18)}
 QPushButton[pill="true"]:hover{background:#3a3a46} QPushButton[pill="true"]:checked{background:#7c5cff;color:#fff}
 QPushButton#playBtn{min-width:54px;max-width:54px;min-height:54px;max-height:54px;border-radius:27px;background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #7c5cff,stop:1 #c084fc)}
 QPushButton#playBtn:hover{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #9378ff,stop:1 #d6a3ff)}
 QPushButton#playBtn:pressed{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #6747e6,stop:1 #a96ce6)}
-#ctl QWidget{background:transparent} QLabel{background:transparent}
+#ctl QLabel,#ctl QSlider{background:transparent} QLabel{background:transparent}
 #title{background:#101014} #title QMenuBar{background:transparent} #title QPushButton{min-width:46px;max-width:46px;min-height:40px;max-height:40px;border-radius:0}
 #title QPushButton#closeBtn:hover{background:#e5484d} #wtitle{color:#8c88a8;font-size:12px}
 #seek::groove:horizontal{height:6px;border-radius:3px;background:#3a3a46} #seek::sub-page:horizontal{height:6px;border-radius:3px;background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #7c5cff,stop:1 #c084fc)}
@@ -103,6 +105,7 @@ ICONS = {
     "play": "M8 5v14l11-7z", "pause": "M6 5h4v14H6zM14 5h4v14h-4z", "stop": "M6 6h12v12H6z",
     "prev": "M6 6h2v12H6zM9.5 12l8.5 6V6z", "next": "M16 6h2v12h-2zM6 18l8.5-6L6 6z",
     "full": "M5 5h5v2H7v3H5zM14 5h5v5h-2V7h-3zM5 14h2v3h3v2H5zM17 14h2v5h-5v-2h3z",
+    "live": "M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM7.8 7.8a6 6 0 0 0 0 8.4l1.4-1.4a4 4 0 0 1 0-5.6zM16.2 7.8l-1.4 1.4a4 4 0 0 1 0 5.6l1.4 1.4a6 6 0 0 0 0-8.4z", "net": "M4 5h16v10H4zM6 7v6h12V7zM9 17h6v2H9z",
     "mini": "M4 6h16v12H4zM6 8v8h12V8z M12 11h6v5h-6z", "list": "M4 6h16v2H4zM4 11h16v2H4zM4 16h16v2H4z",
     "shuffle": "M16 4h5v5l-2-2-4 4-1.5-1.5 4-4zM3 6h4l9 12h3l-2 2 1.4 1.4L21 18l-3.6-3.4L16 16l-2-2.7L7 6H3zM3 17h4l2-2.7 1.4 1.8L8 19H3z",
 }
@@ -184,6 +187,41 @@ class TitleBar(QWidget):
     def mousePressEvent(self, e):
         if e.button() == Qt.LeftButton and self.win.windowHandle(): self.win.windowHandle().startSystemMove()
     def mouseDoubleClickEvent(self, e): self.win.toggle_max()
+
+class Welcome(QWidget):
+    """Start screen: slowly moving aurora, logo and quick actions. Also shown for audio-only playback."""
+    def __init__(self, win):
+        super().__init__(); self.win = win; self.t = 0.0
+        self.timer = QTimer(self, interval=40); self.timer.timeout.connect(self.step)
+        lay = QVBoxLayout(self); lay.setAlignment(Qt.AlignCenter); lay.setSpacing(10); lay.addStretch(3)
+        self.logo = QLabel(); self.logo.setPixmap(QPixmap(res("icon.png")).scaled(132, 132, Qt.KeepAspectRatio, Qt.SmoothTransformation)); self.logo.setAlignment(Qt.AlignCenter); lay.addWidget(self.logo)
+        self.title = QLabel("Raphplay"); self.title.setAlignment(Qt.AlignCenter); self.title.setStyleSheet("font-size:38px;font-weight:700;color:#fff;letter-spacing:1px"); lay.addWidget(self.title)
+        self.sub = QLabel(); self.sub.setAlignment(Qt.AlignCenter); self.sub.setWordWrap(True); self.sub.setStyleSheet("font-size:14px;color:#b9b3d6"); lay.addWidget(self.sub)
+        row = QHBoxLayout(); row.setAlignment(Qt.AlignCenter); row.setSpacing(10); self.row = QWidget(); self.row.setStyleSheet("background:transparent"); self.row.setLayout(row)
+        self.btns = []
+        for ic, key, fn in (("play", "Open File", win.open_files), ("list", "Open Folder", win.open_folder), ("live", "Stream / URL", win.open_url), ("net", "Network share", win.open_share)):
+            b = FxButton(18); b.setIcon(icon(ic)); b.setProperty("pill", True); b.setProperty("big", True); b.setCursor(Qt.PointingHandCursor); b.clicked.connect(fn)
+            b.setIconSize(QSize(18, 18)); self.btns.append((b, key)); row.addWidget(b)
+        lay.addWidget(self.row); lay.addStretch(4); self.set_playing(None); self.retranslate()
+    def retranslate(self):
+        for b, k in self.btns: b.setText("  " + tr(k))
+        if not self.row.isHidden(): self.sub.setText(tr("Drop a file here, or start with:"))
+    def set_playing(self, name):
+        self.row.setVisible(name is None); self.logo.setVisible(True)
+        self.title.setText("Raphplay" if name is None else name); self.title.setStyleSheet("font-size:%dpx;font-weight:700;color:#fff;letter-spacing:1px" % (38 if name is None else 26))
+        self.sub.setText(tr("Drop a file here, or start with:") if name is None else "")
+    def showEvent(self, e): self.timer.start(); super().showEvent(e)
+    def hideEvent(self, e): self.timer.stop(); super().hideEvent(e)
+    def step(self): self.t += 0.04; self.update()
+    def paintEvent(self, e):
+        import math
+        p = QPainter(self); p.setRenderHint(QPainter.Antialiasing); w, h = self.width(), self.height(); p.fillRect(self.rect(), QColor("#0d0c14"))
+        a, b = THEMES.get(self.win.cfg.value("theme", "Violet"), THEMES["Violet"]); cols = (QColor(a), QColor(b), QColor("#ec4899"))
+        for k, c in enumerate(cols):
+            x = w*(0.5 + 0.38*math.sin(self.t*0.55 + k*2.1)); y = h*(0.5 + 0.30*math.cos(self.t*0.45 + k*1.7)); r = max(w, h)*0.55
+            g = QRadialGradient(x, y, r); c1 = QColor(c); c1.setAlpha(110); c2 = QColor(c); c2.setAlpha(0); g.setColorAt(0, c1); g.setColorAt(1, c2)
+            p.fillRect(self.rect(), QBrush(g))
+        p.end()
 
 class Scanner(QObject):
     done = Signal(list)
@@ -284,11 +322,12 @@ class Player(QMainWindow):
         row.addStretch(); [row.addWidget(w) for w in (bStop, bPrev, self.bPlay, bNext)]
         row.addStretch(); row.addWidget(self.buf); [row.addWidget(w) for w in (self.bSpd, bMini, bFs, self.bVol, self.vol, self.volL)]; cl.addLayout(row)
         c = QWidget(); l = QVBoxLayout(c); l.setContentsMargins(0, 0, 0, 0); l.setSpacing(0)
-        l.addWidget(self.video, 1); l.addWidget(self.ctl); self.setCentralWidget(c)
+        self.welcome = Welcome(self); self.stack = QStackedLayout(); self.holder = QWidget(); self.holder.setLayout(self.stack)
+        self.stack.addWidget(self.welcome); self.stack.addWidget(self.video); l.addWidget(self.holder, 1); l.addWidget(self.ctl); self.setCentralWidget(c)
         self.plw = QListWidget(); self.plw.itemDoubleClicked.connect(lambda i: self.play_idx(self.plw.row(i)))
         self.dock = QDockWidget(tr("Playlist"), self)
         self.addDockWidget(Qt.RightDockWidgetArea, self.dock); self.dock.hide()
-        self.osd = QLabel("", self.video); self.osd.setStyleSheet("background:rgba(16,16,20,200);color:#fff;padding:6px 12px;border-radius:8px;font-size:16px")
+        self.osd = QLabel("", self.holder); self.osd.setStyleSheet("background:rgba(16,16,20,200);color:#fff;padding:6px 12px;border-radius:8px;font-size:16px")
         self.osd.move(16, 16); self.osd.hide(); self.osdT = QTimer(self, singleShot=True, interval=1500, timeout=self.osd.hide)
         self.subs = []; self.starts = []; self.subDelay = 0; self.subLabel = QLabel("", self.video); self.subLabel.setAlignment(Qt.AlignCenter); self.subLabel.setWordWrap(True)
         self.subLabel.setStyleSheet("background:rgba(0,0,0,150);color:#fff;font-size:22px;padding:4px 12px;border-radius:8px"); self.subLabel.hide()
@@ -460,7 +499,7 @@ class Player(QMainWindow):
         for w, k in self.tips: w.setToolTip(tr(k))
         self.dock.setWindowTitle(tr("Playlist")); self.libDock.setWindowTitle(tr("Library"))
         self.plFilter.setPlaceholderText(tr("Filter playlist / channels …")); self.libFilter.setPlaceholderText(tr("Search library …")); self.lbAdd.setText(tr("Add folder…"))
-        self.tbar.sync()
+        self.tbar.sync(); self.welcome.retranslate()
     def toggle_max(self): self.showNormal() if self.isMaximized() else self.showMaximized()
     def changeEvent(self, e):
         if e.type() == QEvent.WindowStateChange and hasattr(self, "tbar"): self.tbar.sync()
@@ -602,6 +641,11 @@ class Player(QMainWindow):
         self.buf.setText(tr("Buffering …") if self.mp.mediaStatus() in (QMediaPlayer.LoadingMedia, QMediaPlayer.StalledMedia, QMediaPlayer.BufferingMedia) else "")
         if not self.seeking and not live and n > 0: self.pos.setValue(int(t/n*1000))
         self.tl.setText(fmt(t)); self.tr.setText("LIVE" if live else fmt(n))
+        vis = self.mp.hasVideo() and self.mp.playbackState() != QMediaPlayer.StoppedState and self.idx >= 0
+        if vis != (self.stack.currentWidget() is self.video) or not hasattr(self, "_wl"):
+            self.stack.setCurrentWidget(self.video if vis else self.welcome)
+        want = None if (vis or self.idx < 0 or self.mp.playbackState() == QMediaPlayer.StoppedState) else self.plw.item(self.idx).text()
+        if getattr(self, "_wl", 0) != want: self._wl = want; self.welcome.set_playing(want)
         self.show_sub(t)
         if self.ab[1] is not None and t >= self.ab[1]: self.mp.setPosition(self.ab[0])
         if self.isFullScreen():
