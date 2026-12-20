@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="de" data-l="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raphplay – Media Player für Windows</title>
+<meta name="description" content="Raphplay: der schöne Mediaplayer für Windows. Dateien, Netzwerk, Livestreams, YouTube, Cover-Ansicht, Themes, 13 Sprachen.">
+<meta property="og:title" content="Raphplay – Media Player für Windows">
+<meta property="og:description" content="Dateien, Netzwerk, Livestreams und YouTube in einem eleganten Player.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://raphuhn2000.github.io/Raphplay/">
+<meta property="og:image" content="https://raphuhn2000.github.io/Raphplay/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#101014">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<style>
+:root{--bg:#211812;--bg2:#2d211a;--ink:#f4e9d8;--muted:#c4ad94;--card:rgba(255,240,220,.06);--card-border:rgba(240,210,170,.13);--accent:#d49a6a;--accent2:#e8c48a;--glow:rgba(212,154,106,.16);--ease:cubic-bezier(.2,.8,.2,1);--serif:Georgia,"Iowan Old Style","Palatino Linotype","Book Antiqua",serif;--grad:linear-gradient(120deg,#d49a6a,#e8c48a);--a:#d49a6a}
+:root[data-theme="light"]{--bg:#f7eee1;--bg2:#f0e3d0;--ink:#4a3526;--muted:#8c735e;--card:rgba(255,252,246,.78);--card-border:rgba(150,110,70,.18);--glow:rgba(200,150,100,.22)}
+*{box-sizing:border-box;margin:0;padding:0}html{scroll-behavior:smooth;background:var(--bg)}
+body{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:var(--ink);background:radial-gradient(70% 45% at 50% -8%,rgba(236,188,120,.16),transparent 70%),radial-gradient(120% 90% at 50% 0%,var(--bg2),var(--bg));background-attachment:fixed;min-height:100vh;overflow-x:hidden;line-height:1.6;transition:background .5s var(--ease),color .5s var(--ease)}
+html[data-l="de"] [lang="en"],html[data-l="en"] [lang="de"]{display:none!important}
+a{color:inherit;text-decoration:none}.wrap{width:min(1000px,92vw);margin:0 auto}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.blob{position:absolute;border-radius:50%;filter:blur(120px);opacity:.16}
+.b1{width:46vmax;height:46vmax;background:#b9794d;top:-22vmax;left:-12vmax;animation:f1 22s ease-in-out infinite}
+.b2{width:38vmax;height:38vmax;background:#d9b27a;right:-16vmax;top:18vh;animation:f2 28s ease-in-out infinite}
+.b3{width:34vmax;height:34vmax;background:#8d5a43;bottom:-18vmax;left:22vw;opacity:.12;animation:f3 32s ease-in-out infinite}
+:root[data-theme="light"] .blob{opacity:.22}
+@keyframes f1{50%{transform:translate(14vmax,10vmax) scale(1.15)}}@keyframes f2{50%{transform:translate(-12vmax,-8vmax) scale(.9)}}@keyframes f3{50%{transform:translate(10vmax,-12vmax) scale(1.1)}}
+#embers{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.top{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:14px clamp(16px,4vw,48px);backdrop-filter:blur(14px) saturate(1.3);background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 70%,transparent),transparent)}
+.brand{font-family:var(--serif);font-size:1.05rem;display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.02em}
+.brand img{width:30px;height:30px;animation:wig 5s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes wig{0%,88%,100%{transform:rotate(0)}91%{transform:rotate(-14deg)}95%{transform:rotate(12deg)}}
+.top nav{display:flex;gap:10px;align-items:center}
+.top .links{display:flex;gap:22px;margin-right:12px;font-size:.92rem;color:var(--muted)}.top .links a:hover{color:var(--accent2)}
+.pill,.icon-btn{border:1px solid var(--card-border);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 16px;font:inherit;font-size:.9rem;cursor:pointer;transition:transform .3s var(--ease),box-shadow .3s var(--ease),border-color .3s}
+.icon-btn{min-width:38px;height:38px;padding:0 12px;font-size:.8rem;font-weight:700;letter-spacing:.04em}
+.pill:hover,.icon-btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px -8px var(--glow);border-color:var(--accent)}
+@media(max-width:760px){.top .links{display:none}}
+.lamp{position:relative;display:flex;justify-content:center;height:96px;margin-top:-8px;pointer-events:none}
+.lamp svg{transform-origin:50% 0;animation:sway 6s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotate(1.6deg)}50%{transform:rotate(-1.6deg)}}
+.cone{position:absolute;top:70px;width:min(720px,90vw);height:340px;background:radial-gradient(60% 100% at 50% 0,rgba(240,200,130,.22),transparent 72%);clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);animation:fl 4s ease-in-out infinite}
+@keyframes fl{50%{opacity:.8}}
+.hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding:60px 20px 10px;gap:12px;max-width:760px;margin:0 auto;position:relative}
+.eyebrow{text-transform:uppercase;letter-spacing:.3em;font-size:.75rem;color:var(--accent)}
+h1{font-family:var(--serif);font-size:clamp(2.6rem,8vw,5rem);line-height:1.05;font-weight:600;letter-spacing:-.01em;background:linear-gradient(100deg,#f3dfc0,#e3b88a 45%,#f3dfc0 90%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 14s linear infinite}
+:root[data-theme="light"] h1{background:linear-gradient(100deg,#6b4630,#c07a48 45%,#6b4630 90%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text}
+@keyframes shine{to{background-position:250% 0}}
+.lead{color:var(--muted);max-width:56ch;font-size:1.05rem}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:18px 0 6px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 24px;border-radius:13px;font-weight:600;border:1px solid var(--card-border);background:var(--card);transition:transform .3s var(--ease),box-shadow .3s var(--ease),border-color .3s}
+.btn svg{width:18px;height:18px;fill:currentColor}
+.btn:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 12px 28px -14px var(--glow)}
+.btn.primary{background:var(--grad);color:#2a1408;border-color:transparent;position:relative;overflow:hidden}
+.btn.primary::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-20deg);animation:sw 4s ease-in-out infinite}
+@keyframes sw{0%,60%{left:-60%}100%{left:130%}}
+.meta{color:var(--muted);font-size:.85rem}
+.tag{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border:1px solid var(--card-border);border-radius:999px;background:var(--card);color:var(--muted);font-size:.85rem}
+.eq{display:inline-flex;gap:3px;align-items:flex-end;height:14px}.eq i{width:3px;background:var(--grad);border-radius:2px;animation:eq 1s ease-in-out infinite}.eq i:nth-child(2){animation-delay:-.3s}.eq i:nth-child(3){animation-delay:-.6s}.eq i:nth-child(4){animation-delay:-.15s}
+@keyframes eq{0%,100%{height:3px}50%{height:14px}}
+.shot{max-width:900px;margin:44px auto 0;animation:bob 7s ease-in-out infinite;perspective:1400px}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.win{border-radius:16px;overflow:hidden;border:1px solid var(--card-border);box-shadow:0 40px 90px -30px rgba(0,0,0,.7),0 0 80px -30px var(--accent);transition:transform .25s ease-out}
+.win .bar{height:34px;background:rgba(0,0,0,.35);display:flex;align-items:center;padding:0 14px;gap:7px;font-size:12px;color:var(--muted)}
+.win .bar i{width:11px;height:11px;border-radius:50%;background:#6b4630}.win .bar i:nth-child(3){background:#c0644a}.win .bar span{margin:0 auto;transform:translateX(-24px)}
+.win img{width:100%;display:block}
+section{padding:80px 0}
+h2{font-family:var(--serif);font-weight:600;font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.15;margin:8px 0 10px}
+.sub{color:var(--muted);max-width:56ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:36px}
+.card{--mx:50%;--my:50%;position:relative;overflow:hidden;padding:22px;border-radius:22px;background:var(--card);border:1px solid var(--card-border);backdrop-filter:blur(14px);box-shadow:0 10px 24px -16px rgba(0,0,0,.6);transition:border-color .4s,box-shadow .4s,transform .3s var(--ease)}
+.card::before{content:"";position:absolute;inset:0;opacity:0;transition:opacity .4s;pointer-events:none;background:radial-gradient(320px circle at var(--mx) var(--my),rgba(212,154,106,.18),transparent 60%)}
+.card:hover{border-color:var(--accent);box-shadow:0 16px 32px -20px var(--accent)}.card:hover::before{opacity:1}
+.ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;margin-bottom:14px;background:linear-gradient(140deg,#e8c48a,#a46a4b);transition:transform .5s var(--ease)}.ic svg{width:22px;height:22px;fill:#2a1408}
+.card:hover .ic{transform:rotate(-8deg) scale(1.12)}
+.card h3{font-family:var(--serif);font-weight:600;font-size:1.1rem;margin-bottom:4px}.card p{color:var(--muted);font-size:.9rem}
+.gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px;margin-top:36px}
+.gal figure{position:relative;cursor:zoom-in;border-radius:18px;overflow:hidden;border:1px solid var(--card-border);background:var(--bg2)}
+.gal img{width:100%;display:block;transition:transform .6s var(--ease)}.gal figure:hover img{transform:scale(1.05)}
+.gal figcaption{position:absolute;left:0;right:0;bottom:0;padding:30px 16px 12px;background:linear-gradient(transparent,rgba(20,12,6,.85));color:#f4e9d8;font-size:.9rem;font-weight:600}
+.lb{position:fixed;inset:0;background:rgba(20,12,6,.93);display:none;place-items:center;z-index:50;cursor:zoom-out;padding:3vw}.lb.on{display:grid}.lb img{max-width:100%;max-height:100%;border-radius:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.chip{padding:8px 16px;border-radius:999px;border:1px solid var(--card-border);background:var(--card);font-size:.9rem;transition:all .3s var(--ease)}
+.chip:hover{background:var(--grad);color:#2a1408;border-color:transparent;transform:translateY(-3px)}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin-top:34px}.dl .card{padding:28px}.dl .btn{margin-top:16px}.dl small{display:block;margin-top:10px;color:var(--muted);font-size:.8rem}
+details{background:var(--card);border:1px solid var(--card-border);border-radius:16px;padding:16px 20px;margin-top:10px;transition:border-color .3s}details:hover,details[open]{border-color:var(--accent)}
+summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:10px}summary::after{content:"+";color:var(--accent2);font-size:1.3rem;line-height:1}details[open] summary::after{content:"–"}
+details p{color:var(--muted);margin-top:10px;font-size:.92rem}
+footer{text-align:center;padding:30px 20px 50px;color:var(--muted);font-size:.85rem}
+footer .shelf{display:block;margin:0 auto 14px}.steam{animation:st 3s ease-in-out infinite;opacity:.0}.s2{animation-delay:-1s}.s3{animation-delay:-2s}
+@keyframes st{0%{opacity:0;transform:translateY(6px)}40%{opacity:.7}100%{opacity:0;transform:translateY(-8px)}}
+footer .fl{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin-top:8px}footer a:hover{color:var(--accent2)}
+.reveal{opacity:0;transform:translateY(34px) scale(.98);transition:opacity .8s var(--ease),transform .8s var(--ease)}.reveal.in{opacity:1;transform:none}
+.prog{position:fixed;top:0;left:0;height:3px;width:0;background:var(--grad);z-index:60}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="prog" id="prog"></div>
+<div class="bg" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span></div>
+<canvas id="embers" aria-hidden="true"></canvas>
+
+<header class="top">
+  <a class="brand" href="#top"><img src="logo.svg" alt="">Raphplay</a>
+  <nav>
+    <div class="links"><a href="#features"><span lang="de">Funktionen</span><span lang="en">Features</span></a><a href="#gallery">Screenshots</a><a href="#download">Download</a><a href="#faq">FAQ</a></div>
+    <button class="icon-btn" id="langBtn" aria-label="Language">EN</button>
+    <button class="icon-btn" id="themeBtn" aria-label="Theme" title="Hell / Dunkel">◐</button>
+    <a class="pill" href="https://github.com/RapHuhn2000/Raphplay" target="_blank" rel="noopener">GitHub ↗</a>
+  </nav>
+</header>
+
+<main id="top">
+  <div class="lamp">
+    <div class="cone" aria-hidden="true"></div>
+    <svg viewBox="0 0 120 112" width="96" height="90" aria-hidden="true">
+      <defs><linearGradient id="shade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d6a070"/><stop offset="1" stop-color="#8d5a43"/></linearGradient>
+      <radialGradient id="bulb" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff4d6"/><stop offset="1" stop-color="#f6c97a" stop-opacity="0"/></radialGradient></defs>
+      <line x1="60" y1="0" x2="60" y2="50" stroke="#b58a63" stroke-width="2"/><circle cx="60" cy="50" r="4" fill="#b58a63"/>
+      <path d="M28 98 Q30 56 60 52 Q90 56 92 98 Z" fill="url(#shade)"/><ellipse cx="60" cy="99" rx="32" ry="5" fill="#f7dca5"/>
+      <ellipse cx="60" cy="104" rx="26" ry="9" fill="url(#bulb)"/>
+    </svg>
+  </div>
+
+  <section class="hero" style="padding-top:50px">
+    <span class="tag reveal"><span class="eq"><i></i><i></i><i></i><i></i></span><span lang="de">Aktuelle Version: <span class="build">…</span></span><span lang="en">Latest build: <span class="build">…</span></span></span>
+    <h1 class="reveal">Raphplay</h1>
+    <p class="lead reveal">
+      <span lang="de">Der gemütliche Mediaplayer für Windows. Dateien, Netzlaufwerke, Livestreams und YouTube – in einem eleganten Player mit Cover-Ansicht, Themes und 13 Sprachen.</span>
+      <span lang="en">The cosy media player for Windows. Files, network shares, livestreams and YouTube – in one elegant player with cover view, themes and 13 languages.</span></p>
+    <div class="cta reveal">
+      <a class="btn primary" href="https://github.com/RapHuhn2000/Raphplay/releases/latest/download/Raphplay-Setup.exe"><svg viewBox="0 0 24 24"><path d="M12 3v11.2l4.3-4.3 1.4 1.4L12 17l-5.7-5.7 1.4-1.4 4.3 4.3V3zM5 19h14v2H5z"/></svg><span lang="de">Installer herunterladen</span><span lang="en">Download installer</span></a>
+      <a class="btn" href="https://github.com/RapHuhn2000/Raphplay/releases/latest/download/Raphplay-Portable.exe"><span lang="de">Portable Version</span><span lang="en">Portable version</span></a>
+    </div>
+    <p class="meta reveal">Windows 10 / 11 · 64-bit</p>
+  </section>
+  <div class="wrap"><div class="shot reveal" id="tilt"><div class="win"><div class="bar"><i></i><i></i><i></i><span>Raphplay</span></div><img src="img/cover.webp" alt="Raphplay" width="1500" height="889"></div></div></div>
+
+  <section id="features"><div class="wrap">
+    <div class="reveal"><p class="eyebrow"><span lang="de">Funktionen</span><span lang="en">Features</span></p>
+    <h2><span lang="de">Alles, was ein Player können muss.</span><span lang="en">Everything a player should do.</span></h2>
+    <p class="sub"><span lang="de">Schlank gestartet, voller Funktionen – flüssig und schön anzusehen.</span><span lang="en">Quick to start, full of features – smooth and good-looking.</span></p></div>
+    <div class="grid">
+      <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div><h3><span lang="de">Alle gängigen Formate</span><span lang="en">All common formats</span></h3><p><span lang="de">MP4, MKV, AVI, WebM, MP3, FLAC und mehr. Dateien oder Ordner per Drag&amp;Drop, mit Bibliothek und Suche.</span><span lang="en">MP4, MKV, AVI, WebM, MP3, FLAC and more. Drag &amp; drop files or folders, with library and search.</span></p></div>
+      <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v10H4zM6 7v6h12V7zM9 17h6v2H9z" fill-rule="evenodd"/></svg></div><h3><span lang="de">Netzwerk &amp; Livestreams</span><span lang="en">Network &amp; livestreams</span></h3><p><span lang="de">Netzlaufwerke (SMB/FTP), HLS, RTSP, RTMP, UDP und IPTV-Listen (M3U).</span><span lang="en">Network shares (SMB/FTP), HLS, RTSP, RTMP, UDP and IPTV lists (M3U).</span></p></div>
+      <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M10 8v8l6-4zM3 5h18v14H3zM5 7v10h14V7z" fill-rule="evenodd"/></svg></div><h3>YouTube &amp; Web</h3><p><span lang="de">Link einfügen (Strg+V) und abspielen – auch Playlists, Twitch, Vimeo und mehr.</span><span lang="en">Paste a link (Ctrl+V) and play – including playlists, Twitch, Vimeo and more.</span></p></div>
+      <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 4h18v12H3zM5 6v8h14V6zM8 18h8v2H8z" fill-rule="evenodd"/></svg></div><h3><span lang="de">Auf den Fernseher übertragen</span><span lang="en">Cast to your TV</span></h3><p><span lang="de">Per DLNA auf Smart-TVs, Receiver und Kodi – an der gleichen Stelle weiterschauen.</span><span lang="en">Send to smart TVs, receivers and Kodi via DLNA – resume at the same spot.</span></p></div>
+      <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.4-.5-.8-.5-1.3 0-1.1.9-2 2-2h2.4A3.6 3.6 0 0 0 21 8.8C21 5.6 17 3 12 3zM6.5 12a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg></div><h3><span lang="de">Cover &amp; Farben</span><span lang="en">Cover &amp; colours</span></h3><p><span lang="de">Bei Musik zeigt Raphplay das Cover groß – der Hintergrund passt sich dem Albumbild an.</span><span lang="en">For music, Raphplay shows the cover large – the background adapts to the album art.</span></p></div>
+      <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20V2z"/></svg></div><h3>Themes</h3><p><span lang="de">Dunkel, AMOLED-Schwarz oder Hell – plus vier Akzentfarben.</span><span lang="en">Dark, AMOLED black or light – plus four accent colours.</span></p></div>
+      <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h16v12H4zM6 8v8h12V8zM12 11h6v5h-6z" fill-rule="evenodd"/></svg></div><h3><span lang="de">Schwebende Steuerung</span><span lang="en">Floating controls</span></h3><p><span lang="de">Die Leiste blendet sich aus. Dazu Mini-Player, Vorschau in der Zeitleiste und Rechtsklick-Menü.</span><span lang="en">The bar fades away. Plus mini player, timeline preview and right-click menu.</span></p></div>
+      <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h16v2H4zM4 11h16v2H4zM4 16h10v2H4z"/></svg></div><h3><span lang="de">Untertitel &amp; Warteschlange</span><span lang="en">Subtitles &amp; queue</span></h3><p><span lang="de">SRT/VTT, Tempo, A-B-Schleife, Shuffle – Playlist per Drag&amp;Drop sortieren.</span><span lang="en">SRT/VTT, speed, A-B loop, shuffle – reorder the playlist by drag &amp; drop.</span></p></div>
+      <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm-1 2.1V9H8.2A7 7 0 0 1 11 5.1zM5.1 11H9v2H5.1a7 7 0 0 1 0-2zm3.1 4H11v3.9A7 7 0 0 1 8.2 15zM13 18.9V15h2.8A7 7 0 0 1 13 18.9zM15 13h-2v-2h2zm.1-4H13V5.1A7 7 0 0 1 15.8 9zM17 11h1.9a7 7 0 0 1 0 2H17z"/></svg></div><h3><span lang="de">13 Sprachen</span><span lang="en">13 languages</span></h3><p><span lang="de">Sprache in den Einstellungen wählen – sofort aktiv, ohne Neustart.</span><span lang="en">Pick your language in the settings – instantly active, no restart.</span></p></div>
+      <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3v11.2l4.3-4.3 1.4 1.4L12 17l-5.7-5.7 1.4-1.4 4.3 4.3V3zM5 19h14v2H5z"/></svg></div><h3><span lang="de">Installer &amp; Auto-Update</span><span lang="en">Installer &amp; auto-update</span></h3><p><span lang="de">Klassisch installieren oder portabel nutzen. Updates holt Raphplay selbst.</span><span lang="en">Install the classic way or run it portable. Raphplay fetches updates itself.</span></p></div>
+    </div>
+  </div></section>
+
+  <section id="gallery"><div class="wrap">
+    <div class="reveal"><p class="eyebrow">Screenshots</p><h2><span lang="de">Gemacht, um gut auszusehen.</span><span lang="en">Made to look good.</span></h2></div>
+    <div class="gal">
+      <figure class="reveal"><img loading="lazy" src="img/welcome.webp" alt=""><figcaption><span lang="de">Startbildschirm</span><span lang="en">Start screen</span></figcaption></figure>
+      <figure class="reveal"><img loading="lazy" src="img/playlist.webp" alt=""><figcaption><span lang="de">Playlist &amp; Warteschlange</span><span lang="en">Playlist &amp; queue</span></figcaption></figure>
+      <figure class="reveal"><img loading="lazy" src="img/light.webp" alt=""><figcaption><span lang="de">Türkis-Akzent</span><span lang="en">Teal accent</span></figcaption></figure>
+      <figure class="reveal"><img loading="lazy" src="img/amoled.webp" alt=""><figcaption><span lang="de">AMOLED-Schwarz, Orange-Akzent</span><span lang="en">AMOLED black, orange accent</span></figcaption></figure>
+    </div>
+  </div></section>
+
+  <section id="languages"><div class="wrap">
+    <div class="reveal"><p class="eyebrow"><span lang="de">Sprachen</span><span lang="en">Languages</span></p><h2><span lang="de">Spricht deine Sprache.</span><span lang="en">Speaks your language.</span></h2></div>
+    <div class="chips reveal"><span class="chip">English</span><span class="chip">Deutsch</span><span class="chip">Français</span><span class="chip">Español</span><span class="chip">Italiano</span><span class="chip">Português</span><span class="chip">Nederlands</span><span class="chip">Polski</span><span class="chip">Русский</span><span class="chip">Türkçe</span><span class="chip">日本語</span><span class="chip">中文</span><span class="chip">한국어</span></div>
+  </div></section>
+
+  <section id="download"><div class="wrap">
+    <div class="reveal"><p class="eyebrow">Download</p><h2><span lang="de">Jetzt Raphplay holen.</span><span lang="en">Get Raphplay now.</span></h2>
+    <p class="sub"><span lang="de">Aktuelle Version: <b class="build">…</b></span><span lang="en">Latest build: <b class="build">…</b></span></p></div>
+    <div class="dl">
+      <div class="card reveal"><h3><span lang="de">Installer (empfohlen)</span><span lang="en">Installer (recommended)</span></h3><p><span lang="de">Startmenü, optionales Desktop-Symbol, Dateizuordnung, Deinstallation und automatische Updates.</span><span lang="en">Start menu, optional desktop icon, file associations, uninstaller and automatic updates.</span></p>
+        <a class="btn primary" href="https://github.com/RapHuhn2000/Raphplay/releases/latest/download/Raphplay-Setup.exe"><svg viewBox="0 0 24 24"><path d="M12 3v11.2l4.3-4.3 1.4 1.4L12 17l-5.7-5.7 1.4-1.4 4.3 4.3V3zM5 19h14v2H5z"/></svg>Raphplay-Setup.exe</a>
+        <small><span lang="de">Nur für dich installiert – keine Admin-Rechte nötig.</span><span lang="en">Installs for your user only – no admin rights needed.</span></small></div>
+      <div class="card reveal"><h3>Portable</h3><p><span lang="de">Eine einzelne Datei, keine Installation. Perfekt für den USB-Stick.</span><span lang="en">A single file, no installation. Perfect for a USB stick.</span></p>
+        <a class="btn" href="https://github.com/RapHuhn2000/Raphplay/releases/latest/download/Raphplay-Portable.exe"><svg viewBox="0 0 24 24"><path d="M12 3v11.2l4.3-4.3 1.4 1.4L12 17l-5.7-5.7 1.4-1.4 4.3 4.3V3zM5 19h14v2H5z"/></svg>Raphplay-Portable.exe</a><small>Windows 10 / 11, 64-bit</small></div>
+    </div>
+  </div></section>
+
+  <section id="faq"><div class="wrap">
+    <div class="reveal"><p class="eyebrow">FAQ</p><h2><span lang="de">Häufige Fragen</span><span lang="en">Frequently asked</span></h2></div>
+    <details class="reveal"><summary><span lang="de">Windows zeigt eine SmartScreen-Warnung. Normal?</span><span lang="en">Windows shows a SmartScreen warning. Normal?</span></summary><p><span lang="de">Ja. Raphplay ist (noch) nicht mit einem kostenpflichtigen Zertifikat signiert. Über „Weitere Informationen“ → „Trotzdem ausführen“ startest du es.</span><span lang="en">Yes. Raphplay is not (yet) signed with a paid certificate. Click “More info” → “Run anyway”.</span></p></details>
+    <details class="reveal"><summary><span lang="de">Wie funktionieren YouTube-Links?</span><span lang="en">How do YouTube links work?</span></summary><p><span lang="de">Raphplay nutzt das Open-Source-Werkzeug yt-dlp. Es wird beim ersten Link automatisch geladen und aktuell gehalten.</span><span lang="en">Raphplay uses the open-source tool yt-dlp. It is downloaded automatically on first use and kept up to date.</span></p></details>
+    <details class="reveal"><summary><span lang="de">Welche Fernseher funktionieren beim Übertragen?</span><span lang="en">Which TVs work for casting?</span></summary><p><span lang="de">Geräte mit DLNA/UPnP-Empfänger, z. B. viele Smart-TVs, AV-Receiver und Kodi. Ein Fire-TV-Stick braucht eine Empfänger-App.</span><span lang="en">Devices with a DLNA/UPnP renderer, e.g. many smart TVs, AV receivers and Kodi. A Fire TV stick needs a receiver app.</span></p></details>
+    <details class="reveal"><summary><span lang="de">Wie deinstalliere ich Raphplay?</span><span lang="en">How do I uninstall Raphplay?</span></summary><p><span lang="de">Windows-Einstellungen → Apps. Die portable Version löschst du einfach.</span><span lang="en">Windows Settings → Apps. The portable version you simply delete.</span></p></details>
+  </div></section>
+</main>
+
+<footer>
+  <svg class="shelf" viewBox="0 0 340 96" width="300" height="85" aria-hidden="true">
+    <rect x="4" y="80" width="332" height="7" rx="3.5" fill="#6b4630"/><rect x="4" y="80" width="332" height="2.5" rx="1.2" fill="#8a5d40"/>
+    <rect x="30" y="38" width="14" height="42" rx="2" fill="#b86f5b"/><rect x="46" y="30" width="12" height="50" rx="2" fill="#d1a561"/><rect x="60" y="44" width="16" height="36" rx="2" fill="#8d5a43"/>
+    <path d="M128 80 L132 62 H160 L164 80 Z" fill="#a46a4b"/><rect x="130" y="60" width="32" height="5" rx="2.5" fill="#b8795a"/>
+    <path d="M146 60 C134 52 130 38 138 28 C146 34 150 48 146 60 Z" fill="#7f9a62"/><path d="M146 60 C158 50 166 36 160 24 C150 32 146 46 146 60 Z" fill="#6f8a54"/><path d="M146 60 C146 46 146 32 146 18 C152 30 152 46 146 60 Z" fill="#8fab70"/>
+    <g transform="translate(226 0)"><path d="M0 58 H34 V68 C34 76 28 80 17 80 C6 80 0 76 0 68 Z" fill="#e9d3b0"/><path d="M34 62 C46 60 46 74 33 73" fill="none" stroke="#e9d3b0" stroke-width="4" stroke-linecap="round"/><ellipse cx="17" cy="58" rx="17" ry="3" fill="#7a4a2f"/>
+      <path class="steam" d="M10 50 C4 42 16 38 10 28" fill="none" stroke="#f3dfc0" stroke-width="2.4" stroke-linecap="round"/><path class="steam s2" d="M19 50 C13 40 25 36 19 24" fill="none" stroke="#f3dfc0" stroke-width="2.4" stroke-linecap="round"/><path class="steam s3" d="M28 50 C22 42 33 38 27 30" fill="none" stroke="#f3dfc0" stroke-width="2.4" stroke-linecap="round"/></g>
+  </svg>
+  <p>© 2026 RapHuhn2000. <span lang="de">Alle Rechte vorbehalten.</span><span lang="en">All rights reserved.</span></p>
+  <div class="fl"><a href="https://github.com/RapHuhn2000/Raphplay">GitHub</a><a href="https://github.com/RapHuhn2000/Raphplay/releases">Releases</a><a href="https://github.com/RapHuhn2000/Raphplay/blob/main/THIRD_PARTY.txt"><span lang="de">Drittanbieter-Lizenzen</span><span lang="en">Third-party licenses</span></a><a href="https://hub.raphuhn2000.de/">← Projekt-Hub</a></div>
+</footer>
+
+<div class="lb" id="lb"><img alt=""></div>
+<script>
+(function(){
+  var R=document.documentElement,sv=localStorage.getItem("rp-lang");
+  var l=sv||((navigator.language||"en").toLowerCase().indexOf("de")===0?"de":"en");
+  var lb=document.getElementById("langBtn");
+  function setL(x){R.dataset.l=x;R.lang=x;localStorage.setItem("rp-lang",x);lb.textContent=x==="de"?"EN":"DE";document.title=x==="de"?"Raphplay – Mediaplayer für Windows":"Raphplay – Media player for Windows"}
+  setL(l);lb.onclick=function(){setL(R.dataset.l==="de"?"en":"de")};
+  var th=localStorage.getItem("rp-theme")||"dark";R.dataset.theme=th;
+  document.getElementById("themeBtn").onclick=function(){th=R.dataset.theme==="dark"?"light":"dark";R.dataset.theme=th;localStorage.setItem("rp-theme",th)};
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.1});
+  document.querySelectorAll(".reveal").forEach(function(el,i){el.style.transitionDelay=(i%3)*90+"ms";io.observe(el)});
+  document.querySelectorAll(".card").forEach(function(c){c.addEventListener("mousemove",function(e){var r=c.getBoundingClientRect();c.style.setProperty("--mx",(e.clientX-r.left)+"px");c.style.setProperty("--my",(e.clientY-r.top)+"px")})});
+  var t=document.getElementById("tilt"),w=t.querySelector(".win");
+  t.addEventListener("mousemove",function(e){var r=t.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;w.style.transform="rotateY("+x*6+"deg) rotateX("+-y*6+"deg)"});
+  t.addEventListener("mouseleave",function(){w.style.transform=""});
+  var pr=document.getElementById("prog");addEventListener("scroll",function(){pr.style.width=(scrollY/Math.max(1,document.body.scrollHeight-innerHeight)*100)+"%"});
+  var lbx=document.getElementById("lb"),li=lbx.firstElementChild;
+  document.querySelectorAll(".gal figure").forEach(function(f){f.onclick=function(){li.src=f.querySelector("img").src;lbx.classList.add("on")}});
+  lbx.onclick=function(){lbx.classList.remove("on")};addEventListener("keydown",function(e){if(e.key==="Escape")lbx.classList.remove("on")});
+  /* Glut-Partikel */
+  var cv=document.getElementById("embers"),cx=cv.getContext("2d"),P=[],W,H;
+  function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}rs();addEventListener("resize",rs);
+  for(var i=0;i<38;i++)P.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.8+.4,v:Math.random()*.35+.1,d:Math.random()*6});
+  if(!matchMedia("(prefers-reduced-motion:reduce)").matches)(function tick(){cx.clearRect(0,0,W,H);P.forEach(function(p){p.y-=p.v;p.d+=.01;p.x+=Math.sin(p.d)*.3;if(p.y<-5){p.y=H+5;p.x=Math.random()*W}cx.beginPath();cx.fillStyle="rgba(240,190,120,"+(.15+.35*Math.abs(Math.sin(p.d)))+")";cx.arc(p.x,p.y,p.r,0,7);cx.fill()});requestAnimationFrame(tick)})();
+  fetch("https://api.github.com/repos/RapHuhn2000/Raphplay/releases/tags/latest").then(function(r){return r.json()}).then(function(d){var m=(d.name||"").match(/(\d+)\s*$/);if(m)document.querySelectorAll(".build").forEach(function(e){e.textContent="Build "+m[1]})}).catch(function(){document.querySelectorAll(".build").forEach(function(e){e.textContent="latest"})});
+})();
+</script>
+</body>
+</html>
