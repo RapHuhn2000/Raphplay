@@ -388,7 +388,7 @@ class Player(QMainWindow):
         row = QHBoxLayout(); row.setSpacing(4); [row.addWidget(w) for w in (self.bShuf, self.bRep, self.bAB)]
         row.addStretch(); [row.addWidget(w) for w in (bStop, bPrev, self.bPlay, bNext)]
         row.addStretch(); row.addWidget(self.buf); [row.addWidget(w) for w in (self.bSpd, bMini, bFs, self.bVol, self.vol, self.volL)]; cl.addLayout(row)
-        c = QWidget(); l = QVBoxLayout(c); l.setContentsMargins(6, 0, 6, 6); l.setSpacing(0)
+        c = QWidget(); l = QVBoxLayout(c); l.setContentsMargins(8, 0, 8, 8); l.setSpacing(0)
         self.welcome = Welcome(self); self.stack = QStackedLayout(); self.holder = QWidget(); self.holder.setLayout(self.stack)
         self.stack.addWidget(self.welcome); self.stack.addWidget(self.video); l.addWidget(self.holder, 1); self.setCentralWidget(c)
         # control bar = own frameless window above the main one (a video surface can draw over child widgets on Windows)
@@ -617,26 +617,15 @@ class Player(QMainWindow):
     def hideEvent(self, e):
         super().hideEvent(e)
         if hasattr(self, "ctl"): self.ctl.hide()
-    def nativeEvent(self, et, msg):      # frameless window: let Windows resize it from the edges (also works over the video)
-        if sys.platform == "win32" and et == b"windows_generic_MSG" and not (self.isMaximized() or self.isFullScreen()):
-            import ctypes; from ctypes import wintypes
-            m = wintypes.MSG.from_address(int(msg))
-            if m.message == 0x84:        # WM_NCHITTEST
-                x = ctypes.c_short(m.lParam & 0xFFFF).value; y = ctypes.c_short((m.lParam >> 16) & 0xFFFF).value
-                d = self.devicePixelRatioF(); pt = self.mapFromGlobal(QPoint(int(x / d), int(y / d))); w, h, g = self.width(), self.height(), 8
-                L, R, T, B = pt.x() < g, pt.x() >= w - g, pt.y() < g, pt.y() >= h - g
-                code = 13 if T and L else 14 if T and R else 16 if B and L else 17 if B and R else 10 if L else 11 if R else 12 if T else 15 if B else 0
-                if code: return True, code
-        return super().nativeEvent(et, msg)
     def changeEvent(self, e):
         if e.type() == QEvent.WindowStateChange and hasattr(self, "tbar"):
-            self.tbar.sync(); big = self.isMaximized() or self.isFullScreen(); self._cl.setContentsMargins(0, 0, 0, 0) if big else self._cl.setContentsMargins(6, 0, 6, 6)
+            self.tbar.sync(); big = self.isMaximized() or self.isFullScreen(); self._cl.setContentsMargins(0, 0, 0, 0) if big else self._cl.setContentsMargins(8, 0, 8, 8)
             if self.isMinimized() and hasattr(self, "ctl"): self.ctl.hide()
         super().changeEvent(e)
     def edges_at(self, gp):
         e = Qt.Edge(0)
         if self.isMaximized() or self.isFullScreen(): return e
-        p = self.mapFromGlobal(gp); w, h, m = self.width(), self.height(), 6
+        p = self.mapFromGlobal(gp); w, h, m = self.width(), self.height(), 8
         if p.x() < m: e |= Qt.LeftEdge
         if p.x() >= w-m: e |= Qt.RightEdge
         if p.y() < m: e |= Qt.TopEdge
