@@ -551,7 +551,7 @@ class Player(QMainWindow):
         mk = QCheckBox(tr("Global media keys")); mk.setChecked(self.cfg.value("mediakeys", "true") == "true")
         f.addRow(tr("Language"), lg); f.addRow(tr("Appearance"), md); f.addRow(tr("Accent colour"), th); f.addRow(tr("Open as"), sm); f.addRow(au); f.addRow(rs)
         if sys.platform == "win32":
-            f.addRow(mk); db = QPushButton(tr("Set Raphplay as default app…")); db.setToolTip(tr("Registers Raphplay for all video and music files and opens the Windows page where you confirm it with one click.")); db.clicked.connect(self.make_default); f.addRow(db)
+            f.addRow(mk); db = QPushButton(tr("Set Raphplay as default app…")); db.setProperty("pill", True); db.setToolTip(tr("Registers Raphplay for all video and music files and opens the Windows page where you confirm it with one click.")); db.clicked.connect(self.make_default); f.addRow(db)
         bb = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel); bb.accepted.connect(d.accept); bb.rejected.connect(d.reject); f.addRow(bb)
         if d.exec():
             self.cfg.setValue("theme", th.currentText()); self.cfg.setValue("mode", md.currentData()); self.cfg.setValue("mediakeys", "true" if mk.isChecked() else "false"); self.media_keys(); self.cfg.setValue("autoupdate", "true" if au.isChecked() else "false"); self.cfg.setValue("resume", "true" if rs.isChecked() else "false"); self.cfg.setValue("startmode", sm.currentData())
@@ -834,7 +834,7 @@ class Player(QMainWindow):
         self.tl.setText(fmt(t)); self.tr.setText("LIVE" if live else fmt(n))
         vis = self.mp.hasVideo() and self.mp.playbackState() != QMediaPlayer.StoppedState and self.idx >= 0
         if vis != (self.stack.currentWidget() is self.video) or not hasattr(self, "_wl"):
-            self.stack.setCurrentWidget(self.video if vis else self.welcome)
+            self.stack.setCurrentWidget(self.video if vis else self.welcome); self.ctl.raise_(); self.osd.raise_()   # the stack raises its page: keep the control bar on top
         want = None if (vis or self.idx < 0 or self.mp.playbackState() == QMediaPlayer.StoppedState) else (self.nowTitle or self.plw.item(self.idx).text())
         key = (want, id(self.cover))
         if getattr(self, "_wl", 0) != key: self._wl = key; self.welcome.set_playing(want, self.cover)
