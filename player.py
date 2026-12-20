@@ -388,11 +388,14 @@ class Player(QMainWindow):
         row = QHBoxLayout(); row.setSpacing(4); [row.addWidget(w) for w in (self.bShuf, self.bRep, self.bAB)]
         row.addStretch(); [row.addWidget(w) for w in (bStop, bPrev, self.bPlay, bNext)]
         row.addStretch(); row.addWidget(self.buf); [row.addWidget(w) for w in (self.bSpd, bMini, bFs, self.bVol, self.vol, self.volL)]; cl.addLayout(row)
-        c = QWidget(); l = QVBoxLayout(c); l.setContentsMargins(0, 0, 0, 0); l.setSpacing(0)
+        c = QWidget(); l = QVBoxLayout(c); l.setContentsMargins(6, 0, 6, 6); l.setSpacing(0)
         self.welcome = Welcome(self); self.stack = QStackedLayout(); self.holder = QWidget(); self.holder.setLayout(self.stack)
         self.stack.addWidget(self.welcome); self.stack.addWidget(self.video); l.addWidget(self.holder, 1); self.setCentralWidget(c)
-        self.ctl.setParent(self.holder); self.ctlfx = QGraphicsOpacityEffect(self.ctl); self.ctl.setGraphicsEffect(self.ctlfx); self.ctlfx.setOpacity(1.0)
-        self.ctlan = QPropertyAnimation(self.ctlfx, b"opacity", self); self.ctlan.setDuration(220); self._ctl_target = True
+        # control bar = own frameless window above the main one (a video surface can draw over child widgets on Windows)
+        self.ctl.setParent(self, Qt.Tool | Qt.FramelessWindowHint | Qt.NoDropShadowWindowHint | Qt.WindowDoesNotAcceptFocus)
+        self.ctl.setAttribute(Qt.WA_TranslucentBackground, True); self.ctl.setAttribute(Qt.WA_StyledBackground, True); self.ctl.setAttribute(Qt.WA_ShowWithoutActivating, True)
+        self.ctl.setWindowOpacity(1.0); self._cl = l
+        self.ctlan = QPropertyAnimation(self.ctl, b"windowOpacity", self); self.ctlan.setDuration(220); self._ctl_target = True
         self.ctlan.finished.connect(lambda: None if self._ctl_target else self.ctl.hide())
         for wdg in (c, self.holder, self.welcome, self.video): wdg.setMouseTracking(True)
         self.holder.installEventFilter(self)
@@ -602,8 +605,33 @@ class Player(QMainWindow):
         self.plFilter.setPlaceholderText(tr("Filter playlist / channels …")); self.libFilter.setPlaceholderText(tr("Search library …")); self.lbAdd.setText(tr("Add folder…"))
         self.tbar.sync(); self.welcome.retranslate()
     def toggle_max(self): self.showNormal() if self.isMaximized() else self.showMaximized()
+    def showEvent(self, e):
+        super().showEvent(e)
+        if hasattr(self, "ctl"): QTimer.singleShot(0, lambda: (self.place_ctl(), self.ctl.show() if self._ctl_target and not self.mini_on else None))
+    def moveEvent(self, e):
+        super().moveEvent(e)
+        if hasattr(self, "ctl"): self.place_ctl()
+    def resizeEvent(self, e):
+        super().resizeEvent(e)
+        if hasattr(self, "ctl"): self.place_ctl()
+    def hideEvent(self, e):
+        super().hideEvent(e)
+        if hasattr(self, "ctl"): self.ctl.hide()
+    def nativeEvent(self, et, msg):      # frameless window: let Windows resize it from the edges (also works over the video)
+        if sys.platform == "win32" and et == b"windows_generic_MSG" and not (self.isMaximized() or self.isFullScreen()):
+            import ctypes; from ctypes import wintypes
+            m = wintypes.MSG.from_address(int(msg))
+            if m.message == 0x84:        # WM_NCHITTEST
+                x = ctypes.c_short(m.lParam & 0xFFFF).value; y = ctypes.c_short((m.lParam >> 16) & 0xFFFF).value
+                d = self.devicePixelRatioF(); pt = self.mapFromGlobal(QPoint(int(x / d), int(y / d))); w, h, g = self.width(), self.height(), 8
+                L, R, T, B = pt.x() < g, pt.x() >= w - g, pt.y() < g, pt.y() >= h - g
+                code = 13 if T and L else 14 if T and R else 16 if B and L else 17 if B and R else 10 if L else 11 if R else 12 if T else 15 if B else 0
+                if code: return True, code
+        return super().nativeEvent(et, msg)
     def changeEvent(self, e):
-        if e.type() == QEvent.WindowStateChange and hasattr(self, "tbar"): self.tbar.sync()
+        if e.type() == QEvent.WindowStateChange and hasattr(self, "tbar"):
+            self.tbar.sync(); big = self.isMaximized() or self.isFullScreen(); self._cl.setContentsMargins(0, 0, 0, 0) if big else self._cl.setContentsMargins(6, 0, 6, 6)
+            if self.isMinimized() and hasattr(self, "ctl"): self.ctl.hide()
         super().changeEvent(e)
     def edges_at(self, gp):
         e = Qt.Edge(0)
@@ -707,14 +735,15 @@ class Player(QMainWindow):
         self.nowTitle = (f"{artist} – {title}" if artist and title else title) or None
     # ---- floating control bar
     def place_ctl(self):
-        hw, hh = self.holder.width(), self.holder.height(); w = min(hw - 40, 1180); h = self.ctl.sizeHint().height()
-        self.ctl.setGeometry((hw - w)//2, hh - h - 18, w, h); self.ctl.raise_()
+        hw, hh = self.holder.width(), self.holder.height(); w = min(hw - 40, 1180); h = self.ctl.sizeHint().height(); o = self.holder.mapToGlobal(QPoint(0, 0))
+        self.ctl.setGeometry(o.x() + (hw - w)//2, o.y() + hh - h - 18, w, h)
+        if self.ctl.isVisible(): self.ctl.raise_()
     def ctl_show(self, show):
         if self.mini_on: show = False
         if show == self._ctl_target: return
         self._ctl_target = show
         if show: self.ctl.show(); self.place_ctl()
-        self.ctlan.stop(); self.ctlan.setStartValue(self.ctlfx.opacity()); self.ctlan.setEndValue(1.0 if show else 0.0); self.ctlan.start()
+        self.ctlan.stop(); self.ctlan.setStartValue(self.ctl.windowOpacity()); self.ctlan.setEndValue(1.0 if show else 0.0); self.ctlan.start()
     def fill_recent(self):
         self.recentM.clear()
         for p in self.cfg.value("recent", []) or []: self.act(self.recentM, title_of(p), lambda p=p: self.add([p]))
@@ -834,7 +863,7 @@ class Player(QMainWindow):
         self.tl.setText(fmt(t)); self.tr.setText("LIVE" if live else fmt(n))
         vis = self.mp.hasVideo() and self.mp.playbackState() != QMediaPlayer.StoppedState and self.idx >= 0
         if vis != (self.stack.currentWidget() is self.video) or not hasattr(self, "_wl"):
-            self.stack.setCurrentWidget(self.video if vis else self.welcome); self.ctl.raise_(); self.osd.raise_()   # the stack raises its page: keep the control bar on top
+            self.stack.setCurrentWidget(self.video if vis else self.welcome); self.osd.raise_()
         want = None if (vis or self.idx < 0 or self.mp.playbackState() == QMediaPlayer.StoppedState) else (self.nowTitle or self.plw.item(self.idx).text())
         key = (want, id(self.cover))
         if getattr(self, "_wl", 0) != key: self._wl = key; self.welcome.set_playing(want, self.cover)
