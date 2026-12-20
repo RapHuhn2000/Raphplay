@@ -625,11 +625,14 @@ class Player(QMainWindow):
     def edges_at(self, gp):
         e = Qt.Edge(0)
         if self.isMaximized() or self.isFullScreen(): return e
-        p = self.mapFromGlobal(gp); w, h, m = self.width(), self.height(), 8
-        if p.x() < m: e |= Qt.LeftEdge
-        if p.x() >= w-m: e |= Qt.RightEdge
-        if p.y() < m: e |= Qt.TopEdge
-        if p.y() >= h-m: e |= Qt.BottomEdge
+        p = self.mapFromGlobal(gp); w, h, m, cm = self.width(), self.height(), 8, 22     # cm: larger, easier-to-hit corner zone
+        l, r, t, b = p.x() < m, p.x() >= w-m, p.y() < m, p.y() >= h-m
+        if (l or r) and (p.y() < cm or p.y() >= h-cm): t, b = t or p.y() < cm, b or p.y() >= h-cm
+        if (t or b) and (p.x() < cm or p.x() >= w-cm): l, r = l or p.x() < cm, r or p.x() >= w-cm
+        if l: e |= Qt.LeftEdge
+        if r: e |= Qt.RightEdge
+        if t: e |= Qt.TopEdge
+        if b: e |= Qt.BottomEdge
         return e
     def toggle_auto(self): self.cfg.setValue("autoupdate", "false" if self.cfg.value("autoupdate", "true") == "true" else "true")
     def manual_update(self):
