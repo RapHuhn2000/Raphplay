@@ -34,6 +34,12 @@ jobs:
           path: |
             dist-portable/Raphplay-Portable.exe
             dist-installer/Raphplay-Setup.exe
+      - name: Remove outdated asset names
+        shell: bash
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release delete-asset latest Raphplay.exe -y --repo ${{ github.repository }}
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
